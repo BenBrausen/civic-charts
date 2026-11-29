@@ -61,7 +61,7 @@ for (const c of catalog) {
 await browser.close(); server.close();
 
 // 2b. Each chart's newest posted video and post links (kept on the Worker by the auto-poster).
-const WORKER = 'https://plainsight-proxy.misty-brook-457e.workers.dev';
+const WORKER = 'https://api.civiccharts.com';
 let posted = {};
 try { const r = await fetch(`${WORKER}/posts.json`, { signal: AbortSignal.timeout(15000) }); if (r.ok) posted = await r.json(); } catch { /* none yet */ }
 

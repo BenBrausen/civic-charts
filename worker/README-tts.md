@@ -77,7 +77,7 @@ npx wrangler deploy --config worker/wrangler.jsonc
 
 Or paste `worker/proxy.js` into the Worker's online editor (Edit code → replace all → Deploy).
 
-Check: `https://plainsight-proxy.misty-brook-457e.workers.dev/api/tts/status` should show
+Check: `https://api.civiccharts.com/api/tts/status` should show
 `"enabled": true` and your site key. The voiceover buttons then appear on civiccharts.com.
 
 ## Costs
