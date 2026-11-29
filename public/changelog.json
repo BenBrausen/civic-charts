@@ -1,5 +1,16 @@
 [
   {
+    "date": "2026-11-29",
+    "major": true,
+    "title": "Ask your AI about the data",
+    "text": "Claude, ChatGPT, Perplexity and other AI tools can now look up Civic Charts directly, answering with the latest official numbers for any state or county, the source and a link to the chart. Set it up at civiccharts.com/ai/."
+  },
+  {
+    "date": "2026-11-29",
+    "title": "Latest video on chart pages",
+    "text": "Charts we've posted now show their latest video and where it was shared, so you can watch, share or join the conversation."
+  },
+  {
     "date": "2026-11-25",
     "major": true,
     "title": "Decades more county history",
