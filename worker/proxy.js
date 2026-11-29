@@ -404,7 +404,8 @@ export default {
     const u = new URL(req.url);
     if (u.pathname.startsWith('/media/')) return media(req, env, u.pathname.slice(7));
     if (u.pathname === '/feed/reddit.json' || u.pathname === '/feed/reddit') return feed(req, env);
-    if (u.pathname === '/mcp' || u.pathname === '/mcp/') return mcp(req, env);
+    // mcp.civiccharts.com is the AI connector's own address: any path there is the MCP server.
+    if (u.pathname === '/mcp' || u.pathname === '/mcp/' || u.hostname.startsWith('mcp.')) return mcp(req, env);
     if (u.pathname.startsWith('/latest/')) return latest(req, env, u.pathname.slice(8));
     if (u.pathname.startsWith('/v/')) return latestGet(req, env, 'v', u.pathname.slice(3));
     if (u.pathname === '/posts.json') return latestGet(req, env, 'posts', '');

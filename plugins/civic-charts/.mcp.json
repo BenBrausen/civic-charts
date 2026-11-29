@@ -2,7 +2,7 @@
   "mcpServers": {
     "civic-charts": {
       "type": "http",
-      "url": "https://plainsight-proxy.misty-brook-457e.workers.dev/mcp"
+      "url": "https://mcp.civiccharts.com"
     }
   }
 }

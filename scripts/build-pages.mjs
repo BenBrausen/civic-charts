@@ -367,7 +367,7 @@ await fs.writeFile(path.join(SITE, 'llms.txt'), `# Civic Charts
 > Charts and maps of official U.S. public data (BLS, Census, BEA, NOAA, HUD, EIA, FBI and more), each citing its source. Free, no account. Numbers come straight from the publisher; every chart's text is checked against the data.
 
 - [All charts with headline, key facts, latest value, source and links (JSON)](${ORIGIN}/ai/index.json)
-- [MCP server for AI assistants](https://plainsight-proxy.misty-brook-457e.workers.dev/mcp): search charts, get a chart with its facts and source, get a state's value, list new releases
+- [MCP server for AI assistants](https://mcp.civiccharts.com): search charts, get a chart with its facts and source, get a state's value, list new releases
 - [New data releases (RSS)](${ORIGIN}/feed.xml)
 - [What's new](${ORIGIN}/changelog/)
 

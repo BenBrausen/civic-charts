@@ -60,7 +60,7 @@ it's stored in `TTS_KV` under `feed:reddit`. Nothing else to set up.
 
 ## MCP server for AI assistants (/mcp)
 
-`POST /mcp` is a read-only, stateless MCP server (Streamable HTTP, JSON responses) for Claude,
+`POST /mcp` (and any path on `mcp.civiccharts.com`, the connector's public address) is a read-only, stateless MCP server (Streamable HTTP, JSON responses) for Claude,
 ChatGPT, Perplexity and other MCP clients. Tools: `search_charts`, `get_chart` (with an optional
 state or county), `latest_releases`, `whats_new`. It reads `civiccharts.com/ai/index.json`, which
 `scripts/build-pages.mjs` writes on every deploy, cached for 10 minutes; county values come from
