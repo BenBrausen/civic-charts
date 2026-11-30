@@ -1,8 +1,12 @@
 # Civic Charts
 
+[![mcptry](https://mcptry.com/badge/com.civiccharts/civic-charts)](https://mcptry.com/servers/com.civiccharts/civic-charts)
+
 Turn official public data into honest, animated charts and maps, sized for any platform.
 
 **Live:** https://civiccharts.com/ · Contact: hello@civiccharts.com · Corrections: corrections@civiccharts.com
+
+**Use with AI:** MCP server at `https://mcp.civiccharts.com` (no key; setup for Claude, ChatGPT and others at https://civiccharts.com/ai/). Listed in the Official MCP Registry as `com.civiccharts/civic-charts`.
 
 Follow: [Instagram](https://www.instagram.com/civiccharts/) · [Threads](https://www.threads.com/@civiccharts) · [YouTube](https://www.youtube.com/@civiccharts) · [TikTok](https://www.tiktok.com/@civiccharts) · [LinkedIn](https://www.linkedin.com/company/civiccharts) · [Bluesky](https://bsky.app/profile/civiccharts.com) · [Facebook](https://www.facebook.com/CivicCharts) · [X](https://x.com/civiccharts)
 
