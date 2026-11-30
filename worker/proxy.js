@@ -236,7 +236,7 @@ async function aiIndex() {
 const words = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w.length > 1);
 const STOP = new Set('the of in and for to by on what whats is are was how much many does do did a an my me show latest current now today chart data rate rates us usa united states state states per'.split(' '));
 function findState(q) {
-  const t = ` ${String(q).toLowerCase()} `;
+  const t = ` ${String(q).toLowerCase().replace(/\bd\.c\.?/g, ' dc ').replace(/[?!;:"]+/g, ' ').replace(/\.(\s|$)/g, ' ')} `; // "in Texas?" -> " in texas "
   for (const [ab, name] of Object.entries(STATES)) if (t.includes(` ${name.toLowerCase()} `) || t.includes(` ${name.toLowerCase()}'`) || new RegExp(`[ ,(]${ab.toLowerCase()}[ ,).?]`).test(t) && ab !== 'IN' && ab !== 'OR' && ab !== 'ME') return name;
   return null;
 }
@@ -283,6 +283,10 @@ function fmtAsOf(t, c) {
   if (c.frequency === 'quarterly') return `Q${Math.ceil(+m / 3)} ${y}`;
   return `${mon} ${+dd}, ${y}`;
 }
+function rankText(pv) {
+  if (pv.rank == null) return pv.unranked || 'Not ranked.';
+  return `${pv.tied ? 'tied at ' : ''}#${pv.rank} of ${Number(pv.of).toLocaleString('en-US')}${pv.among ? ` ${pv.among}` : ' states'} (highest = #1).`;
+}
 function chartBrief(c) {
   return [`**${c.title}**`, c.headline, c.latestText ? `Latest: ${c.latestText}.` : '', `Source: ${[c.source?.publisher, c.source?.dataset].filter(Boolean).join(', ')}${c.source?.url ? ` (${c.source.url})` : ''}.`, `Chart: ${c.page}`].filter(Boolean).join('\n');
 }
@@ -307,11 +311,16 @@ async function placeValue(c, place) {
     const e = ds.entities.find(x => x.name.toLowerCase() === want)
       || tries.map(t => ds.entities.find(x => x.name.toLowerCase() === t.replace(/,\s*/, ', ') || norm(x.name) === norm(t))).find(Boolean);
     if (!e || e.values[li] == null) return null;
-    const vals = ds.entities.map(x => x.values[li]).filter(v => v != null);
+    // Same rule as the chart and its facts: rates rank only counties with 5,000+ residents,
+    // where a few people can't swing the number. Small counties still get their value.
+    const small = x => ds.isRate && x.pop != null && x.pop < 5000;
+    const vals = ds.entities.filter(x => !small(x)).map(x => x.values[li]).filter(v => v != null);
+    const among = ds.isRate ? 'counties with 5,000+ residents' : 'counties';
     const sl = x => x.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
     const [cn, ab] = e.name.split(/,\s*(?=[A-Z]{2}$)/);
     const page = c.countyPages && STATES[ab] ? c.countyPages.replace('{state}', sl(STATES[ab])).replace('{county}', sl(cn)) : null;
-    return { place: e.name, value: e.values[li], asOf: ds.times[li], rank: 1 + vals.filter(v => v > e.values[li]).length, of: vals.length, tied: vals.filter(v => v === e.values[li]).length > 1, page };
+    if (small(e)) return { place: e.name, value: e.values[li], asOf: ds.times[li], rank: null, of: vals.length, among, unranked: 'Not ranked: fewer than 5,000 residents.', tied: false, page };
+    return { place: e.name, value: e.values[li], asOf: ds.times[li], rank: 1 + vals.filter(v => v > e.values[li]).length, of: vals.length, among, tied: vals.filter(v => v === e.values[li]).length > 1, page };
   }
   return null;
 }
@@ -319,18 +328,18 @@ const MCP_TOOLS = [
   { name: 'search_charts', title: 'Search Civic Charts',
     description: 'Find charts and maps of official U.S. data by topic or question, e.g. "gas prices", "rent in Minnesota", "unemployment by state". Returns the best matches with their headline, latest value, source and chart link.',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What the person wants to know, in their words.' }, limit: { type: 'integer', minimum: 1, maximum: 10, default: 5 } }, required: ['query'] },
-    annotations: { readOnlyHint: true, openWorldHint: false } },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { name: 'get_chart', title: 'Get a chart',
     description: 'One chart in full: headline, key facts, how to read it, latest value and date, source with link, chart page and preview image. Pass place for one state (e.g. "Minnesota") or county (e.g. "Hennepin County, MN") to get its value and rank.',
     inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Chart id from search_charts, e.g. "gas-price".' }, place: { type: 'string', description: 'Optional state or county.' } }, required: ['id'] },
-    annotations: { readOnlyHint: true, openWorldHint: false } },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { name: 'latest_releases', title: 'Newest data releases',
     description: 'Official data released most recently (new jobs numbers, prices, drought and more), newest first, each with its headline and chart link.',
     inputSchema: { type: 'object', properties: { limit: { type: 'integer', minimum: 1, maximum: 20, default: 8 } } },
-    annotations: { readOnlyHint: true, openWorldHint: false } },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
   { name: 'whats_new', title: "What's new on Civic Charts",
     description: 'Recent new features and datasets on Civic Charts itself (not data releases).',
-    inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true, openWorldHint: false } },
+    inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
 ];
 async function callTool(name, a = {}, env = {}) {
   const idx = await aiIndex();
@@ -340,14 +349,14 @@ async function callTool(name, a = {}, env = {}) {
     if (!results.length) return out(`No Civic Charts chart matches "${a.query}". Browse all charts at ${SITE}/.`, { results: [] });
     const withPlace = [];
     for (const c of results) withPlace.push({ ...c, placeValue: county || state ? await placeValue(c, county || state).catch(() => null) : null });
-    const text = withPlace.map(c => `${chartBrief(c)}${c.placeValue ? `\n${c.placeValue.place}: ${fmtVal(c.placeValue.value, c)} as of ${fmtAsOf(c.placeValue.asOf, c)}, ${c.placeValue.tied ? 'tied at ' : ''}#${c.placeValue.rank} of ${c.placeValue.of}.${c.placeValue.page ? ` ${c.placeValue.place} page: ${c.placeValue.page}` : ''}` : ''}\n(id: ${c.id})`).join('\n\n');
+    const text = withPlace.map(c => `${chartBrief(c)}${c.placeValue ? `\n${c.placeValue.place}: ${fmtVal(c.placeValue.value, c)} as of ${fmtAsOf(c.placeValue.asOf, c)}, ${rankText(c.placeValue)}${c.placeValue.page ? ` ${c.placeValue.place} page: ${c.placeValue.page}` : ''}` : ''}\n(id: ${c.id})`).join('\n\n');
     return out(text, { results: withPlace.map(c => ({ id: c.id, title: c.title, headline: c.headline, latestText: c.latestText, source: c.source, page: c.page, image: c.image, placeValue: c.placeValue })) });
   }
   if (name === 'get_chart') {
     const c = idx.charts.find(x => x.id === a.id) || searchCharts(idx, a.id || '', 1).results[0];
     if (!c) return { ...out(`No chart with id "${a.id}". Use search_charts first.`, {}), isError: true };
     const pv = a.place ? await placeValue(c, a.place).catch(() => null) : null;
-    const text = [chartBrief(c), pv ? `${pv.place}: ${fmtVal(pv.value, c)} as of ${fmtAsOf(pv.asOf, c)}, ${pv.tied ? 'tied at ' : ''}#${pv.rank} of ${pv.of} (highest = #1).${pv.page ? `\n${pv.place} page (every number for this place): ${pv.page}` : ''}` : a.place ? `No value for "${a.place}" in this chart${c.geo ? '' : ' (it is a national chart)'}.` : '',
+    const text = [chartBrief(c), pv ? `${pv.place}: ${fmtVal(pv.value, c)} as of ${fmtAsOf(pv.asOf, c)}, ${rankText(pv)}${pv.page ? `\n${pv.place} page (every number for this place): ${pv.page}` : ''}` : a.place ? `No value for "${a.place}" in this chart${c.geo ? '' : ' (it is a national chart)'}.` : '',
       c.facts?.length ? `Key facts:\n${c.facts.map(f => `- ${f}`).join('\n')}` : '', c.howToRead ? `How to read it: ${c.howToRead}` : '',
       `Preview image: ${c.image}`, `Raw data (JSON): ${c.data}`].filter(Boolean);
     // The newest video and where it was posted, if Civic Charts has posted this chart.

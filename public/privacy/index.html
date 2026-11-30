@@ -22,7 +22,7 @@
 <main>
 <nav><a href="/">← Civic Charts</a></nav>
 <h1>Privacy</h1>
-<p class="muted">Last updated November 17, 2026</p>
+<p class="muted">Last updated November 30, 2026</p>
 <p>Civic Charts turns official public data into charts, maps and videos. It has no accounts and doesn't ask for your name or email. Here is everything it collects and why.</p>
 
 <h2>Usage analytics</h2>
@@ -37,6 +37,9 @@
 <h2>AI voiceovers</h2>
 <p>If you make an AI voiceover, the script text is sent through our Cloudflare Worker to Google Cloud Text-to-Speech, which returns the audio. To avoid paying for the same audio twice, the Worker keeps the audio for that exact script for up to 30 days. Cloudflare Turnstile runs a bot check first, and Cloudflare may process technical signals such as your IP address to do it. The Worker also counts voiceovers per IP address for an hour, to limit abuse.</p>
 
+<h2>Using Civic Charts from an AI assistant</h2>
+<p>If you connect Claude, ChatGPT or another AI assistant to Civic Charts (the connector at <code>mcp.civiccharts.com</code>), the assistant sends our Cloudflare Worker only the lookup it needs: the search words, the chart, and the state or county it is asking about. The Worker answers with public data and links. We don't receive your name, your account or the rest of your conversation, and the connector needs no sign-in.</p>
+<p>The Worker doesn't store these lookups or use them to identify anyone. Like any website, Cloudflare processes technical information such as IP addresses to deliver the request. Your conversation itself is covered by your AI service's own privacy policy.</p>
 <h2>Our social media accounts</h2>
 <p>Civic Charts posts its own charts to its accounts on Bluesky, Threads, Facebook, Instagram, YouTube, TikTok and Reddit, using those platforms' official tools. That connection is used only to publish Civic Charts' own posts. It doesn't read or collect anyone else's data.</p>
 <p>Uploads to the Civic Charts YouTube channel use YouTube API Services, so the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> apply. The connection can only upload videos to our own channel. It doesn't access, store or share any YouTube user data, and its access can be revoked at any time in <a href="https://myaccount.google.com/permissions">Google's security settings</a>. Because the connection stores no YouTube data, there is nothing to delete; revoking access removes it entirely, and you can ask us to delete anything about you by emailing <a href="mailto:hello@civiccharts.com">hello@civiccharts.com</a>. Requests are handled within 30 days.</p>

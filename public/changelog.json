@@ -1,5 +1,9 @@
 [
   {
+    "date": "2026-11-30",
+    "title": "Privacy page now explains how the AI connector handles lookups"
+  },
+  {
     "date": "2026-11-29",
     "major": true,
     "title": "Ask your AI about the data",
