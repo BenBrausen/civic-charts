@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.civiccharts/civic-charts",
+  "title": "Civic Charts",
+  "description": "Latest official U.S. data for any state or county, with the source and a chart link.",
+  "version": "1.0.0",
+  "websiteUrl": "https://civiccharts.com/ai/",
+  "icons": [
+    { "src": "https://civiccharts.com/brand/avatar-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "remotes": [
+    { "type": "streamable-http", "url": "https://mcp.civiccharts.com" }
+  ]
+}
