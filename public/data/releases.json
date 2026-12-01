@@ -1,5 +1,55 @@
 [
  {
+  "id": "food-recalls",
+  "title": "Food recalls",
+  "released": "2026-12-01T01:53:57.439Z",
+  "lastObservation": "2026-11-01",
+  "previousObservation": "2026-10-01",
+  "latest": {
+   "t": "2026-11-01",
+   "v": 34,
+   "series": "Class I"
+  },
+  "previous": {
+   "t": "2026-10-01",
+   "v": 30,
+   "series": "Class I"
+  },
+  "unit": {
+   "label": "Food recalls reported per month",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "monthly",
+  "topic": "health",
+  "publisher": "U.S. Food and Drug Administration"
+ },
+ {
+  "id": "drug-recalls",
+  "title": "Drug recalls",
+  "released": "2026-12-01T01:53:57.439Z",
+  "lastObservation": "2026-11-01",
+  "previousObservation": "2026-10-01",
+  "latest": {
+   "t": "2026-11-01",
+   "v": 1,
+   "series": "Class I"
+  },
+  "previous": {
+   "t": "2026-10-01",
+   "v": 11,
+   "series": "Class I"
+  },
+  "unit": {
+   "label": "Drug recalls reported per month",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "monthly",
+  "topic": "health",
+  "publisher": "U.S. Food and Drug Administration"
+ },
+ {
   "id": "mortgage-rate",
   "title": "30-year mortgage rate",
   "released": "2026-11-25T21:37:59.574Z",
