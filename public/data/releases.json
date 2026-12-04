@@ -1,5 +1,55 @@
 [
  {
+  "id": "wages-vs-inflation",
+  "title": "Are wages keeping up with prices?",
+  "released": "2026-12-04T14:18:00.121Z",
+  "lastObservation": "2026-11-01",
+  "previousObservation": "2026-10-01",
+  "latest": {
+   "t": "2026-11-01",
+   "v": 2.97,
+   "series": "Hourly pay"
+  },
+  "previous": {
+   "t": "2026-10-01",
+   "v": 3.12,
+   "series": "Hourly pay"
+  },
+  "unit": {
+   "label": "Change from a year earlier",
+   "format": "pct",
+   "decimals": 1
+  },
+  "frequency": "monthly",
+  "topic": "prices",
+  "publisher": "U.S. Bureau of Labor Statistics"
+ },
+ {
+  "id": "us-unemployment",
+  "title": "U.S. unemployment rate",
+  "released": "2026-12-04T14:18:00.121Z",
+  "lastObservation": "2026-11-01",
+  "previousObservation": "2026-10-01",
+  "latest": {
+   "t": "2026-11-01",
+   "v": 4,
+   "series": "Unemployment rate (U-3)"
+  },
+  "previous": {
+   "t": "2026-10-01",
+   "v": 4.1,
+   "series": "Unemployment rate (U-3)"
+  },
+  "unit": {
+   "label": "Unemployment rate",
+   "format": "pct",
+   "decimals": 1
+  },
+  "frequency": "monthly",
+  "topic": "economy",
+  "publisher": "U.S. Bureau of Labor Statistics"
+ },
+ {
   "id": "mortgage-rate",
   "title": "30-year mortgage rate",
   "released": "2026-12-04T07:51:19.631Z",
