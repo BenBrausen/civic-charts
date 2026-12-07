@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-07", "title": "Fixed: chart preview overlapping the tabs or leaving a gap when scrolling on iPhone" },
   {
     "date": "2026-11-30",
     "title": "More county history",

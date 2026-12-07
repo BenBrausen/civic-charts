@@ -159,7 +159,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 13px; padding: 8
 }
 @media (max-width: 760px) {
   .workspace { display: flex; flex-direction: column; }
-  .stage { order: 1; height: auto; min-height: 0; padding: 10px 16px; position: sticky; top: var(--topbar-h); z-index: 3; background: var(--bg); }
+  .stage { order: 1; height: auto; min-height: 0; padding: 10px 16px; position: sticky; top: calc(var(--topbar-rest, 47px) + 10px + env(safe-area-inset-top, 0px)); z-index: 3; background: var(--bg); }
   .canvas-wrap { height: 42vh; flex: none; }
   .controls { order: 2; max-height: none; position: static; border-right: 0; }
   .insight { order: 3; }

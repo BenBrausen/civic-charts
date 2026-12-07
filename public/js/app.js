@@ -1468,12 +1468,27 @@
   };
   try { const t = localStorage.getItem('ps-ui-theme'); if (t) document.documentElement.dataset.theme = t; } catch { }
 
-  // Sticky offsets follow the topbar's real height (it grows with the iOS safe area).
+  // Sticky offsets follow the topbar's real height. On iPhone it changes as Safari's toolbars
+  // move (its top padding is the safe area), so watch the border box: a plain ResizeObserver only
+  // sees the content box and misses padding changes, which left the sticky preview too low (a gap
+  // showing the page behind) or too high (covering the Data / Design / Share tabs).
   const topbar = document.querySelector('.topbar');
   if (topbar) {
-    const setTopH = () => document.documentElement.style.setProperty('--topbar-h', topbar.getBoundingClientRect().height + 'px');
+    let last = 0;
+    // --topbar-rest is the height without the safe-area padding: the phone layout adds that
+    // padding back in CSS with env(), so the preview moves in the same frame as the topbar.
+    const setTopH = () => {
+      const h = topbar.getBoundingClientRect().height; if (h === last) return; last = h;
+      const st = document.documentElement.style;
+      st.setProperty('--topbar-h', h + 'px');
+      st.setProperty('--topbar-rest', (h - parseFloat(getComputedStyle(topbar).paddingTop)) + 'px');
+    };
     setTopH();
-    if (window.ResizeObserver) new ResizeObserver(setTopH).observe(topbar);
+    if (window.ResizeObserver) new ResizeObserver(setTopH).observe(topbar, { box: 'border-box' });
+    // Backup for browsers that don't report border-box changes: re-check when the viewport moves.
+    addEventListener('resize', setTopH, { passive: true });
+    window.visualViewport?.addEventListener('resize', setTopH, { passive: true });
+    addEventListener('scroll', () => requestAnimationFrame(setTopH), { passive: true });
   }
 
   if (/[?&]notrack=[01]/.test(location.search)) setTimeout(() => toast(PS.trackingOff ? 'Analytics is off for this browser. Visit ?notrack=0 to turn it back on.' : 'Analytics is on again for this browser.'), 1200);
