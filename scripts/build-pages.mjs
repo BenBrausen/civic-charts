@@ -10,6 +10,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
 import { createRequire } from 'node:module';
+import { llmsTxt } from './llms.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -134,6 +135,7 @@ const list = Object.entries(byTopic).map(([t, cs]) => `<h2>${esc(t)}</h2><ul cla
 let home = template.replace('</head>', `<link rel="alternate" type="application/rss+xml" title="Civic Charts: new data releases" href="${ORIGIN}/feed.xml">\n</head>`);
 home = home.replace('<aside class="panel insight" id="insight"></aside>', `<aside class="panel insight" id="insight"><div class="static-intro"><h2>Charts from official public data</h2>${list}</div></aside>`);
 await fs.writeFile(path.join(SITE, 'index.html'), home);
+await fs.writeFile(path.join(SITE, 'llms.txt'), llmsTxt({ catalog, registry }));
 
 // 4b. State pages: /states/ (all states), /states/<state>/ (every number for one state) and
 // /states/<state>/<chart>/ (one answer: the state's value, rank, trend and the full table).

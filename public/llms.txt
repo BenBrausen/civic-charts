@@ -1,0 +1,149 @@
+# Civic Charts
+
+> Charts and maps of official U.S. public data (jobs, prices, housing, rent, gas, wages, health, climate, crime, elections, federal spending). Every chart is built straight from the publisher's data, cites its source with a link, and is checked so its text can't contradict the numbers. Free, no sign-in.
+
+89 datasets, refreshed automatically when the publishers release new data. Numbers are only what the source publishes: no estimates or modeled gaps. Each chart page states the latest value, its date and the source.
+
+## How to use the site
+
+- [Home](https://civiccharts.com/): every chart, grouped by topic.
+- Chart pages: https://civiccharts.com/<dataset-id>/ (for example https://civiccharts.com/state-unemployment/). Add ?state=XX (two-letter code) to zoom a county map to one state.
+- [Data by state](https://civiccharts.com/states/): https://civiccharts.com/states/<state>/ lists every number for one state, ranked against all states; https://civiccharts.com/states/<state>/<dataset-id>/ answers one question (value, rank, trend, full table).
+- County pages: https://civiccharts.com/states/<state>/<county>/ (for example https://civiccharts.com/states/minnesota/hennepin-county/), ranked among the state's counties. Counties with fewer than 5,000 residents are not ranked on rates.
+- [Compare two states](https://civiccharts.com/states/compare/)
+- [New data releases (RSS)](https://civiccharts.com/feed.xml)
+- [Sitemap](https://civiccharts.com/sitemap.xml)
+
+## For AI assistants
+
+- [MCP server](https://mcp.civiccharts.com): remote, streamable HTTP, no key needed. Tools: search_charts, get_chart (pass place for a state or county), latest_releases, whats_new. Listed in the Official MCP Registry as com.civiccharts/civic-charts.
+- [Setup guide](https://civiccharts.com/ai/): how to add it to Claude, ChatGPT and other assistants.
+- When citing: give the number with its date ("as of October 2026"), the original publisher with its link, and the Civic Charts chart page.
+
+## About
+
+- [About and methodology](https://civiccharts.com/about/): how charts are made and checked, corrections, and how to cite.
+- [Changelog](https://civiccharts.com/changelog/)
+- [Privacy](https://civiccharts.com/privacy/) · [Terms](https://civiccharts.com/terms/)
+
+## Jobs & economy
+
+- [Job postings on Indeed](https://civiccharts.com/job-postings/): Daily count of U.S. job postings on Indeed relative to before the pandemic, seasonally adjusted. Source: Indeed Hiring Lab.
+- [Median household income by county](https://civiccharts.com/county-income/): Income of the household in the middle of each county. Source: U.S. Census Bureau.
+- [Median household income by state](https://civiccharts.com/state-income/): Income of the household in the middle of each state's distribution, adjusted for inflation by the Census Bureau. Source: U.S. Census Bureau.
+- [Minimum wage by state](https://civiccharts.com/state-min-wage/): The minimum hourly wage set by each state's law. Source: U.S. Department of Labor.
+- [New business applications by state](https://civiccharts.com/business-applications/): Applications for a new employer ID number (EIN) each month, a leading sign of new businesses, per 100,000 residents. Source: U.S. Census Bureau.
+- [Personal income per person by state](https://civiccharts.com/state-income-pc/): All income received by a state's residents (wages, benefits, investment income) divided by its population. Source: U.S. Bureau of Economic Analysis.
+- [Poverty rate by county](https://civiccharts.com/county-poverty/): Share of people whose family income is below the federal poverty threshold. Source: U.S. Census Bureau.
+- [U.S. consumer sentiment](https://civiccharts.com/consumer-sentiment/): How Americans feel about their finances and the economy, from a monthly survey. Source: University of Michigan.
+- [U.S. unemployment rate](https://civiccharts.com/us-unemployment/): Share of the labor force that is jobless and actively looking for work, seasonally adjusted. Source: U.S. Bureau of Labor Statistics.
+- [Unemployment rate by state](https://civiccharts.com/state-unemployment/): Seasonally adjusted unemployment rate for each state and D.C. Source: U.S. Bureau of Labor Statistics.
+- [U.S. average hourly pay, adjusted for inflation](https://civiccharts.com/real-wages/): Average hourly earnings of private-sector employees, converted into today's dollars so every month buys the same basket of goods. Source: U.S. Bureau of Labor Statistics.
+
+## Prices & cost of living
+
+- [U.S. inflation rate](https://civiccharts.com/us-inflation/): How much consumer prices rose compared with the same month a year earlier (CPI-U, seasonally adjusted). Source: U.S. Bureau of Labor Statistics.
+- [U.S. gas price](https://civiccharts.com/gas-price/): Average retail price of a gallon of regular gasoline in the U.S. Source: U.S. Energy Information Administration.
+- [U.S. gas price, adjusted for inflation](https://civiccharts.com/gas-price-real/): Average retail price of regular gasoline, converted into today's dollars using CPI-U. Source: U.S. Energy Information Administration.
+- [Are wages keeping up with prices?](https://civiccharts.com/wages-vs-inflation/): How fast average hourly pay is rising compared with consumer prices, each measured against the same month a year earlier. Source: U.S. Bureau of Labor Statistics.
+- [Home electricity prices by state](https://civiccharts.com/state-electricity/): Average price households pay for electricity in each state, in cents per kilowatt-hour, over the latest 12 months. Source: U.S. Energy Information Administration.
+- [How much home electricity prices rose by state](https://civiccharts.com/state-electricity-change/): How much the average residential electricity price in each state changed compared with the 12 months before. Source: U.S. Energy Information Administration.
+- [Inflation by category](https://civiccharts.com/cpi-categories/): How fast prices are rising for groceries, rent, electricity, gas and other everyday costs, compared with the same month a year earlier. Source: U.S. Bureau of Labor Statistics.
+- [U.S. grocery prices](https://civiccharts.com/grocery-prices/): Average prices U.S. shoppers paid for everyday groceries, collected monthly by the Bureau of Labor Statistics in cities nationwide. Source: U.S. Bureau of Labor Statistics.
+
+## Housing
+
+- [30-year mortgage rate](https://civiccharts.com/mortgage-rate/): Average rate on a 30-year fixed-rate mortgage in the U.S., surveyed weekly. Source: Freddie Mac.
+- [Fair Market Rent by county](https://civiccharts.com/county-fair-market-rent/): The monthly rent HUD sets for a modest two-bedroom unit in each county, including utilities, for the fiscal year starting each October. Source: U.S. Department of Housing and Urban Development.
+- [Home price growth by state](https://civiccharts.com/state-hpi/): How much home prices have grown in each state since 1980, from repeat sales of the same houses. Source: Federal Housing Finance Agency.
+- [Home price to income by county](https://civiccharts.com/county-price-to-income/): Median home value divided by median household income: how many years of the typical household's income the typical home costs. Source: U.S. Census Bureau.
+- [Home price to income by state](https://civiccharts.com/state-price-to-income/): Median home value divided by median household income: how many years of the typical household's income the typical home costs. Source: U.S. Census Bureau.
+- [Median home value by county](https://civiccharts.com/county-home-value/): Median value of owner-occupied homes, as estimated by the people who own them. Source: U.S. Census Bureau.
+- [Median price of new U.S. homes](https://civiccharts.com/home-price/): Median sales price of new houses sold in the United States. Source: U.S. Census Bureau and HUD.
+- [Median price of new U.S. homes, adjusted for inflation](https://civiccharts.com/home-price-real/): Median sales price of new houses converted into today's dollars with CPI-U. Source: U.S. Census Bureau and HUD.
+- [Median rent by county](https://civiccharts.com/county-rent/): Median monthly rent paid by renter households, including utilities the renter pays (gross rent). Source: U.S. Census Bureau.
+- [Median rent by state](https://civiccharts.com/state-rent/): Median monthly rent paid by renter households, including utilities the renter pays (gross rent). Source: U.S. Census Bureau.
+- [New homes permitted by state](https://civiccharts.com/state-permits-total/): New housing units authorized by building permits each year. Source: U.S. Census Bureau.
+- [New homes permitted per 1,000 residents](https://civiccharts.com/state-permits/): New housing units authorized by building permits each year, per 1,000 residents. Source: U.S. Census Bureau.
+- [Rent as a share of income by county](https://civiccharts.com/county-rent-burden/): For the typical renter household, the share of its income that goes to rent and utilities. Above 30% is the federal definition of "cost-burdened." Source: U.S. Census Bureau.
+- [Rent as a share of income by state](https://civiccharts.com/state-rent-burden/): For the typical renter household, the share of its income that goes to rent and utilities. Above 30% is the federal definition of "cost-burdened." Source: U.S. Census Bureau.
+- [Typical home value by state](https://civiccharts.com/state-home-values/): Zillow's estimate of the typical value of homes in each state (the middle third of the market), seasonally adjusted. Source: Zillow Research.
+
+## Health
+
+- [Adult obesity by county](https://civiccharts.com/county-obesity/): Adults with obesity (BMI 30+), age-adjusted, as estimated by the CDC for every county. Source: CDC, Division of Population Health.
+- [Adult smoking by county](https://civiccharts.com/county-smoking/): Adults who currently smoke cigarettes, age-adjusted, as estimated by the CDC for every county. Source: CDC, Division of Population Health.
+- [Depression by county](https://civiccharts.com/county-depression/): Adults ever told they have depression, age-adjusted, as estimated by the CDC for every county. Source: CDC, Division of Population Health.
+- [Diagnosed diabetes by county](https://civiccharts.com/county-diabetes/): Adults ever told they have diabetes, age-adjusted, as estimated by the CDC for every county. Source: CDC, Division of Population Health.
+- [Drug overdose death rate by state](https://civiccharts.com/overdose-rate/): Reported drug overdose deaths per 100,000 residents, 12 months ending in December. Source: CDC National Center for Health Statistics.
+- [Drug overdose deaths by state](https://civiccharts.com/overdose-deaths/): Reported drug overdose deaths in each state for the 12 months ending in December. Source: CDC National Center for Health Statistics.
+- [Drug recalls](https://civiccharts.com/drug-recalls/): Drug recalls reported to the FDA each month, by how serious the risk is. Source: U.S. Food and Drug Administration.
+- [Food recalls](https://civiccharts.com/food-recalls/): Food recalls reported to the FDA each month, by how serious the risk is. Source: U.S. Food and Drug Administration.
+- [Uninsured adults by county](https://civiccharts.com/county-uninsured/): Adults 18-64 without health insurance, age-adjusted, as estimated by the CDC for every county. Source: CDC, Division of Population Health.
+
+## Public safety & justice
+
+- [Homicide rate by state](https://civiccharts.com/state-homicide/): Murder and nonnegligent manslaughter reported to police, per 100,000 residents. Source: Federal Bureau of Investigation.
+- [Property crime rate by state](https://civiccharts.com/state-property-crime/): Burglary, larceny-theft and motor vehicle theft reported to police, per 100,000 residents. Source: Federal Bureau of Investigation.
+- [Violent crime rate by state](https://civiccharts.com/state-violent-crime/): Murder, rape, robbery and aggravated assault reported to police, per 100,000 residents. Source: Federal Bureau of Investigation.
+
+## Environment & climate
+
+- [Days with unhealthy air by county](https://civiccharts.com/county-air/): Days each year when the Air Quality Index was unhealthy for sensitive groups or worse. Source: U.S. Environmental Protection Agency.
+- [Drought by county](https://civiccharts.com/county-drought/): Share of each county's land area in moderate drought or worse, weekly over the last two years. Source: U.S. Drought Monitor (National Drought Mitigation Center, USDA and NOAA).
+- [Drought by state](https://civiccharts.com/state-drought/): Share of each state's land area in moderate drought or worse, each week since 2000. Source: U.S. Drought Monitor (National Drought Mitigation Center, USDA and NOAA).
+- [Earthquakes in the past 30 days](https://civiccharts.com/earthquakes/): Every earthquake of magnitude 2.5 or greater recorded worldwide in the last 30 days. Source: U.S. Geological Survey.
+- [Federal disaster declarations by county since 1965](https://civiccharts.com/county-disasters/): How many major disaster declarations have covered each county, adding up year by year. Source: Federal Emergency Management Agency.
+- [Global temperature](https://civiccharts.com/global-temperature/): Global average surface temperature over land and ocean compared with the 1951-1980 average. Source: NASA Goddard Institute for Space Studies.
+- [Heat wave risk by county](https://civiccharts.com/county-heat-risk/):  Source: Federal Emergency Management Agency.
+- [How much warmer each county has gotten](https://civiccharts.com/county-temperature/): Each county's average temperature for the year compared with its 1901–2000 average. Source: NOAA National Centers for Environmental Information.
+- [How much warmer each state has gotten](https://civiccharts.com/state-temperature/): Each state's average temperature for the year compared with its 1901–2000 average. Source: NOAA National Centers for Environmental Information.
+- [Hurricane risk by county](https://civiccharts.com/county-hurricane-risk/):  Source: Federal Emergency Management Agency.
+- [Inland flooding risk by county](https://civiccharts.com/county-flood-risk/):  Source: Federal Emergency Management Agency.
+- [Major disaster declarations per year](https://civiccharts.com/disasters/): Number of major disaster declarations the President approved each year, by type of disaster. Source: Federal Emergency Management Agency.
+- [Natural hazard risk by county](https://civiccharts.com/county-risk/):  Source: Federal Emergency Management Agency.
+- [Wildfire risk by county](https://civiccharts.com/county-wildfire-risk/):  Source: Federal Emergency Management Agency.
+- [CO₂ emissions per person by country](https://civiccharts.com/world-co2/): Carbon dioxide emitted from fossil fuels and industry in each country, divided by its population. Source: Our World in Data.
+- [Forest cover by country](https://civiccharts.com/forest-cover/): Share of each country's land covered by forest. Source: World Bank.
+
+## Government & budget
+
+- [Federal contract spending per resident by state](https://civiccharts.com/state-federal-contracts/): Money federal agencies paid companies and organizations for goods and services, per resident of the state where the work was done. Source: U.S. Department of the Treasury, USAspending.gov.
+- [Federal grants per resident by state](https://civiccharts.com/state-federal-grants/): Grants from federal agencies to state and local governments, universities, nonprofits and others, per resident. Source: U.S. Department of the Treasury, USAspending.gov.
+- [Federal revenue vs. spending](https://civiccharts.com/federal-budget-gdp/): Total federal receipts and total federal outlays, each as a share of GDP. The gap between them is the deficit. Source: U.S. Office of Management and Budget.
+- [Interest on the national debt](https://civiccharts.com/federal-interest/): What the federal government pays in interest on its debt, at a seasonally adjusted annual rate. Source: U.S. Bureau of Economic Analysis.
+- [Interest on the national debt as a share of GDP](https://civiccharts.com/federal-interest-gdp/): Federal net interest outlays divided by GDP, by fiscal year. Source: U.S. Office of Management and Budget.
+- [U.S. federal budget deficit](https://civiccharts.com/federal-deficit/): Federal surplus or deficit for each fiscal year: total receipts minus total outlays. Source: U.S. Office of Management and Budget.
+- [U.S. federal budget deficit as a share of GDP](https://civiccharts.com/federal-deficit-gdp/): Federal surplus or deficit divided by the size of the economy, by fiscal year. Source: U.S. Office of Management and Budget.
+- [U.S. federal budget deficit, last 12 months](https://civiccharts.com/federal-deficit-12mo/): Federal surplus or deficit over the 12 months ending each month, from the Monthly Treasury Statement. Source: U.S. Department of the Treasury.
+- [U.S. national debt](https://civiccharts.com/federal-debt/): Total public debt outstanding of the U.S. government, end of each month. Source: U.S. Department of the Treasury.
+- [U.S. national debt as a share of GDP](https://civiccharts.com/federal-debt-gdp/): Total public debt divided by the size of the U.S. economy (gross domestic product). Source: U.S. Office of Management and Budget.
+- [U.S. national debt, adjusted for inflation](https://civiccharts.com/federal-debt-real/): Total public debt converted into today's dollars with CPI-U. Source: U.S. Department of the Treasury.
+
+## Elections
+
+- [Presidential election results by county](https://civiccharts.com/county-president/): How each county voted for president, 2000 to 2024, as the margin between the Democratic and Republican candidates. Source: MIT Election Data + Science Lab.
+- [Presidential election results by state](https://civiccharts.com/state-president/): Statewide margin between the Democratic and Republican presidential candidates, 2000 to 2024. Source: MIT Election Data + Science Lab.
+
+## Population & demographics
+
+- [Births minus deaths by county](https://civiccharts.com/county-natural-change/): Natural change: births minus deaths each year, per 1,000 residents. Below zero means deaths outnumbered births. Source: U.S. Census Bureau.
+- [Immigration by county](https://civiccharts.com/county-immigration/): People arriving from abroad minus people leaving the U.S., per 1,000 residents. Source: U.S. Census Bureau.
+- [Median age by county](https://civiccharts.com/county-median-age/): Half the people in each county are older than this, half younger. Source: U.S. Census Bureau.
+- [Population by county](https://civiccharts.com/county-population/): Estimated number of people living in each county on July 1 of each year. Source: U.S. Census Bureau.
+- [Population by state](https://civiccharts.com/state-population/): Resident population of each state and D.C., annual estimates (decennial counts in census years). Source: U.S. Census Bureau.
+- [Population growth by county since 2020](https://civiccharts.com/county-growth/): How much each county's population has grown or shrunk since the 2020 Census. Source: U.S. Census Bureau.
+- [Share of people 65 and older by county](https://civiccharts.com/county-65plus/): Percent of each county's residents who are 65 or older. Source: U.S. Census Bureau.
+- [Where Americans are moving, by county](https://civiccharts.com/county-migration/): People moving into a county from elsewhere in the U.S., minus people moving out, per 1,000 residents. Source: U.S. Census Bureau.
+
+## Internet & technology
+
+- [Households with broadband by county](https://civiccharts.com/county-broadband/): Share of households with a broadband subscription of any type: cable, fiber, DSL, satellite or a cellular data plan. Source: U.S. Census Bureau.
+- [Households with broadband by state](https://civiccharts.com/state-broadband/): Share of households with a broadband subscription of any type: cable, fiber, DSL, satellite or a cellular data plan. Source: U.S. Census Bureau.
+- [Households with no internet by county](https://civiccharts.com/county-no-internet/): Share of households with no internet access at home, by any means. Source: U.S. Census Bureau.
+- [Households with no internet by state](https://civiccharts.com/state-no-internet/): Share of households with no internet access at home, by any means. Source: U.S. Census Bureau.
+
+## World
+
+- [GDP by country](https://civiccharts.com/world-gdp/): Total value of goods and services produced in each country, converted to U.S. dollars at market exchange rates. Source: World Bank.
+- [Life expectancy by country](https://civiccharts.com/life-expectancy/): How many years a newborn would live if current death rates stayed the same for their whole life. Source: World Bank.
