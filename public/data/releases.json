@@ -1,5 +1,59 @@
 [
  {
+  "id": "mortgage-rate",
+  "title": "30-year mortgage rate",
+  "released": "2026-12-11T09:11:02.049Z",
+  "lastObservation": "2026-12-10",
+  "previousObservation": "2026-12-03",
+  "latest": {
+   "t": "2026-12-10",
+   "v": 7.23,
+   "series": "30-year fixed"
+  },
+  "previous": {
+   "t": "2026-12-03",
+   "v": 7.21,
+   "series": "30-year fixed"
+  },
+  "unit": {
+   "label": "Average rate",
+   "format": "pct",
+   "decimals": 2
+  },
+  "frequency": "weekly",
+  "topic": "housing",
+  "publisher": "Freddie Mac"
+ },
+ {
+  "id": "federal-deficit-12mo",
+  "title": "U.S. federal budget deficit, last 12 months",
+  "released": "2026-12-11T09:11:02.049Z",
+  "lastObservation": "2026-11-01",
+  "previousObservation": "2026-10-01",
+  "latest": {
+   "t": "2026-11-01",
+   "v": -2.1215
+  },
+  "previous": {
+   "t": "2026-10-01",
+   "v": -2.1122
+  },
+  "unit": {
+   "label": "Surplus or deficit (-), trailing 12 months",
+   "format": "usdT",
+   "decimals": 2,
+   "signWords": {
+    "neg": "deficit",
+    "pos": "surplus",
+    "subject": "The federal government",
+    "trailing": true
+   }
+  },
+  "frequency": "monthly",
+  "topic": "government",
+  "publisher": "U.S. Department of the Treasury"
+ },
+ {
   "id": "us-inflation",
   "title": "U.S. inflation rate",
   "released": "2026-12-10T14:35:40.771Z",
