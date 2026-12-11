@@ -143,6 +143,7 @@ export const DATASET_TAGS = {
   'state-temperature': { topic: 'environment', source: 'noaa' },
   'county-temperature': { topic: 'environment', source: 'noaa' },
   'state-drought': { topic: 'environment', source: 'usdm' },
+  'transit-twin-cities': { topic: 'transportation', tier: 'local' },
   'county-drought': { topic: 'environment', source: 'usdm' },
   'state-federal-contracts': { topic: 'government', source: 'usaspending' },
   'state-federal-grants': { topic: 'government', source: 'usaspending' },

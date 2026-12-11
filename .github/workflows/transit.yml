@@ -1,0 +1,40 @@
+# Transit maps: rebuilds each city's weekday schedule map from the agencies' GTFS feeds.
+# Schedules change a few times a year, so this runs weekly (it picks the busiest weekday in the
+# next three weeks) and only commits when the files changed. The next data refresh adds the
+# datasets to the catalog and deploys them.
+name: Transit maps
+on:
+  schedule:
+    - cron: '41 9 * * 2'
+  workflow_dispatch:
+    inputs:
+      city: { description: 'One city key from scripts/transit-cities.json (blank = all)', required: false, default: '' }
+      branch: { description: 'Branch to commit to (main publishes; another branch is for previews)', required: false, default: 'main' }
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: transit, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/build-transit.mjs ${{ inputs.city }}
+      - name: Commit changed transit files
+        run: |
+          git config user.name "civiccharts-bot"
+          git config user.email "civiccharts-bot@users.noreply.github.com"
+          git add public/data/transit-*.json public/data/transit/
+          git diff --cached --quiet && { echo "No transit changes"; exit 0; }
+          git commit -q -m "Transit maps $(date -u +%Y-%m-%d)"
+          if [ "$BRANCH" != "main" ]; then git push -q -f origin HEAD:refs/heads/$BRANCH; exit 0; fi
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          # Pushes by the workflow token don't trigger other workflows: start the refresh, which
+          # adds the datasets to the catalog and deploys.
+          gh workflow run refresh-and-deploy.yml -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch || 'main' }}

@@ -1,0 +1,37 @@
+{
+  "twin-cities": {
+    "name": "Twin Cities",
+    "title": "Twin Cities Transit in One Weekday",
+    "shortName": "the Twin Cities",
+    "state": "MN",
+    "timeZone": "America/Chicago",
+    "feeds": [
+      {
+        "publisher": "Metro Transit (Metropolitan Council)",
+        "url": "https://svc.metrotransit.org/mtgtfs/gtfs.zip",
+        "landing": "https://svc.metrotransit.org/",
+        "license": "Metropolitan Council open data license"
+      }
+    ],
+    "brtPattern": "^(METRO\\s+)?([A-H]|Orange|Red|Gold|Purple)\\s+Line\\b",
+    "waterCounties": ["27053", "27123", "27037", "27003", "27163", "27139"],
+    "labels": [
+      ["Minneapolis", -93.2650, 44.9778, 1],
+      ["St. Paul", -93.0900, 44.9537, 1],
+      ["U of M", -93.2277, 44.9740, 2],
+      ["Airport", -93.2223, 44.8848, 2],
+      ["Mall of America", -93.2422, 44.8549, 2],
+      ["Bloomington", -93.2983, 44.8408, 3],
+      ["Edina", -93.3499, 44.8897, 3],
+      ["Roseville", -93.1566, 45.0061, 3],
+      ["Brooklyn Center", -93.3327, 45.0761, 3],
+      ["Maplewood", -92.9952, 44.9530, 3],
+      ["Eden Prairie", -93.4708, 44.8547, 3],
+      ["Maple Grove", -93.4558, 45.0725, 3],
+      ["Burnsville", -93.2777, 44.7677, 3],
+      ["Woodbury", -92.9594, 44.9239, 3],
+      ["Coon Rapids", -93.3030, 45.1732, 3],
+      ["Big Lake", -93.7461, 45.3325, 3]
+    ]
+  }
+}
