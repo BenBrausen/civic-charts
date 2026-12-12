@@ -6,6 +6,8 @@
 //                                         the day, by mode), so captions, claim checks, pages, the
 //                                         AI connector and the auto-poster all work unchanged
 //   public/data/transit/<city>.json      the map: route shapes, trip timings, Census water outlines
+//                                         and major roads
+//   public/data/transit/<city>-sat/      USGS satellite tiles (public domain), fetched once and kept
 //
 //   node scripts/build-transit.mjs [city]          downloads the feeds (runs in GitHub Actions)
 //   GTFS_FILE=feed.zip node scripts/build-transit.mjs twin-cities   uses a local feed instead
@@ -88,7 +90,7 @@ function readShp(buf) {
   let o = 100;
   while (o + 8 <= buf.byteLength) {
     const len = dv.getInt32(o + 4, false) * 2; const rec = o + 8; o = rec + len;
-    if (dv.getInt32(rec, true) !== 5) { out.push(null); continue; } // polygons only
+    if (![3, 5].includes(dv.getInt32(rec, true))) { out.push(null); continue; } // lines and polygons only
     const nParts = dv.getInt32(rec + 36, true), nPts = dv.getInt32(rec + 40, true);
     const parts = []; for (let i = 0; i < nParts; i++) parts.push(dv.getInt32(rec + 44 + i * 4, true));
     const p0 = rec + 44 + nParts * 4, rings = [];
@@ -309,16 +311,72 @@ async function buildCity(key, cfg) {
     } catch (e) { console.warn(`  water ${county}: ${e.message} (map draws without it)`); }
   }
 
+  // The map runs full-bleed past the view box (tall videos show more north-south, wide images
+  // more east-west), so roads and imagery cover a square around the center.
+  const half = Math.max(vb[2] - vb[0], vb[3] - vb[1]) * 1.0, mx = (vb[0] + vb[2]) / 2, my = (vb[1] + vb[3]) / 2;
+  const box = [mx - half, my - half, mx + half, my + half];
+  const inBox = ([x, y]) => x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3];
+
+  // 10. Major roads (Census TIGER primary and secondary roads): 1 = interstates and freeways, 2 = major roads.
+  const roads = [];
+  for (const st of [...new Set((cfg.waterCounties || []).map(c => c.slice(0, 2)))]) {
+    try {
+      const zip = unzipSync(await download(`https://www2.census.gov/geo/tiger/TIGER2024/PRISECROADS/tl_2024_${st}_prisecroads.zip`));
+      const name = Object.keys(zip).find(n => n.endsWith('.shp')), base = name.slice(0, -4);
+      const lines = readShp(zip[name]), recs = readDbf(zip[base + '.dbf']);
+      lines.forEach((parts, i) => {
+        const cls = recs[i].MTFCC === 'S1100' ? 1 : recs[i].MTFCC === 'S1200' ? 2 : 0;
+        if (!parts || !cls) return;
+        for (const part of parts) {
+          const m = part.map(([lon, lat]) => xy(lon, lat));
+          if (!m.some(inBox)) continue;
+          const keep = simplify(m, 20); if (keep.length < 2) continue;
+          const flat = []; keep.forEach(k => flat.push(Math.round(m[k][0] / 10), Math.round(m[k][1] / 10)));
+          roads.push([cls, enc(flat)]);
+        }
+      });
+    } catch (e) { console.warn(`  roads ${st}: ${e.message} (streets map draws without them)`); }
+  }
+
+  // 11. Satellite imagery: USGS National Map orthoimagery (public domain), Web Mercator tiles at
+  // zoom 12 (about 25 m per pixel here). Served from our own site so videos can export it.
+  // Tiles already on disk are kept: imagery changes rarely, and unchanged files don't grow the repo.
+  let sat = null;
+  if (!process.env.TRANSIT_NO_SAT) {
+    const Z = 12, n = 2 ** Z;
+    const toLL = (x, y) => [x / kx + lon0, y / ky + lat0];
+    const tx = lon => Math.floor((lon + 180) / 360 * n);
+    const ty = lat => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); };
+    const [w, s0] = toLL(box[0], box[1]), [e, n0] = toLL(box[2], box[3]);
+    const x0 = tx(w), x1 = tx(e), y0 = ty(n0), y1 = ty(s0);
+    const dir = `data/transit/${key}-sat`;
+    const jobs = []; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) jobs.push([x, y]);
+    let got = 0, kept = 0, failedT = 0;
+    const one = async ([x, y]) => {
+      const f = path.join(ROOT, 'public', dir, `${Z}-${x}-${y}.jpg`);
+      try { await fs.access(f); kept++; return; } catch {}
+      try {
+        const buf = await download(`https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/${Z}/${y}/${x}`);
+        if (buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error('not a JPEG');
+        await fs.mkdir(path.dirname(f), { recursive: true }); await fs.writeFile(f, buf); got++;
+      } catch { failedT++; }
+    };
+    for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(one));
+    if (failedT > jobs.length * 0.1) console.warn(`  satellite: ${failedT} of ${jobs.length} tiles failed (satellite option hidden)`);
+    else sat = { z: Z, x0, x1, y0, y1, dir, credit: 'USGS The National Map' };
+    console.log(`  satellite: ${jobs.length} tiles (${got} new, ${kept} kept, ${failedT} failed)`);
+  }
+
   const labels = (cfg.labels || []).map(([n, lon, lat, rank]) => { const [x, y] = xy(lon, lat); return [n, Math.round(x / 10), Math.round(y / 10), rank]; });
   const geoFile = `data/transit/${key}.json`;
   await fs.mkdir(path.join(OUT, 'transit'), { recursive: true });
   await fs.writeFile(path.join(ROOT, 'public', geoFile), JSON.stringify({
     v: 1, city: cfg.name, day, start, end, bin: BIN, unit: 10, view: vb.map(v => Math.round(v / 10)), center: [lon0, lat0],
     modes: MODE_ORDER.map(m => ({ id: m, name: MODE_NAMES[m][0], one: MODE_NAMES[m][1], many: MODE_NAMES[m][2] })),
-    shapes: shapesEnc, trips: tripOut, water, labels,
+    shapes: shapesEnc, trips: tripOut, water, roads, sat, labels,
   }));
 
-  // 10. The dataset: vehicles in service through the day, one series per mode.
+  // 12. The dataset: vehicles in service through the day, one series per mode.
   const pubs = cfg.feeds.map(f => f.publisher);
   const hasRail = MODE_ORDER.some(m => ['rail', 'commuter'].includes(m)), hasBus = MODE_ORDER.some(m => ['bus', 'brt'].includes(m));
   const tripWord = hasRail && hasBus ? 'bus and train' : hasRail ? 'train' : 'bus';
@@ -336,7 +394,7 @@ async function buildCity(key, cfg) {
   };
   await fs.writeFile(path.join(OUT, ds.id + '.json'), JSON.stringify(ds));
   const kb = async f => Math.round((await fs.stat(path.join(ROOT, 'public', f))).size / 1024);
-  console.log(`ok   ${ds.id}: ${stats.trips} trips, ${stats.routes.size} routes, ${shapeList.length} shapes, ${water.length} water rings; peak ${peak.v} at ${clock(peak.t)}; map ${await kb(geoFile)} KB (${Math.round((Date.now() - t0) / 1000)}s)`);
+  console.log(`ok   ${ds.id}: ${stats.trips} trips, ${stats.routes.size} routes, ${shapeList.length} shapes, ${water.length} water rings, ${roads.length} road lines; peak ${peak.v} at ${clock(peak.t)}; map ${await kb(geoFile)} KB (${Math.round((Date.now() - t0) / 1000)}s)`);
 }
 
 const only = process.argv.slice(2);

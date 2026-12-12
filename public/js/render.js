@@ -973,7 +973,8 @@
     shapes.forEach(s => s.starts.sort((a, b) => a - b));
     const maxN = Math.max(1, ...shapes.map(s => s.starts.length));
     const water = (g.water || []).map(r => { const f = decDelta(r); const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]); return pts; });
-    return (ds._transitDec = { g, shapes, trips, water, maxN, view: g.view });
+    const roads = (g.roads || []).map(([c, r]) => { const f = decDelta(r); const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]); return { c, pts }; });
+    return (ds._transitDec = { g, shapes, trips, water, roads, maxN, view: g.view });
   }
   const countBefore = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= v) lo = m + 1; else hi = m; } return lo; };
   // Point at fraction f (0..1) along a shape.
@@ -995,16 +996,43 @@
 
   // Clock time for frame position p: the day runs from the first trip to the last over the main
   // part of the video; a still image shows the busiest moment.
+  // Visible modes (layer options), cached per setting so frames don't recompute it.
+  function transitV(ds, o) {
+    const key = (o.hideModes || []).join(',');
+    if (ds._tv?.key !== key) ds._tv = { key, v: PS.transitView(ds, o) };
+    return ds._tv.v;
+  }
   function transitClock(st, G) {
-    const o = st.o, mainEnd = o.takeaway ? 0.8 : 0.94;
-    if (st.statik) return { T: st.ds.transit.peak.t, lit: 1, peak: true, a: 1 };
+    const o = st.o, mainEnd = o.takeaway ? 0.8 : 0.94, pk = transitV(st.ds, o).peak.t;
+    if (st.statik) return { T: pk, lit: 1, peak: true, a: 1 };
     // After the day plays out, the takeaway shows the busiest moment (so the cover frame does too).
-    if (st.p > mainEnd) return { T: st.ds.transit.peak.t, lit: 1, peak: true, a: ease.out(seg(st.p, mainEnd, mainEnd + 0.04)) };
+    if (st.p > mainEnd) return { T: pk, lit: 1, peak: true, a: ease.out(seg(st.p, mainEnd, mainEnd + 0.04)) };
     const u = seg(st.p, INTRO, mainEnd);
     return { T: G.g.start + (G.g.end - G.g.start) * u, lit: u, a: 1 };
   }
   // The stats panel sits at the top of the chart area, over the map.
   const transitPanel = (C, st) => { const S = st.S, w = Math.min(C.w, 560 * S * st.ts); return { x: C.x, y: C.y, w, h: 214 * S * st.ts }; };
+
+  // Satellite tiles (USGS, fetched at build time and served from our site, so exports can use
+  // them). Loaded only when someone picks the satellite map; each tile repaints as it arrives.
+  function transitSat(ds) {
+    const g = ds._transit; if (!g?.sat) return null;
+    if (ds._sat) return ds._sat;
+    const { z, x0, x1, y0, y1, dir } = g.sat, n = 2 ** z, tiles = [], loads = [];
+    const kx = Math.cos(g.center[1] * Math.PI / 180) * 111320, ky = 110540;
+    const ux = x => ((x / n * 360 - 180) - g.center[0]) * kx / 10;
+    const uy = y => ((Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI) - g.center[1]) * ky / 10;
+    const base = window.PS_DATA_BASE ?? '';
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+      const img = new Image(), t = { img, ok: false, l: ux(x), r: ux(x + 1), t: uy(y), b: uy(y + 1) };
+      loads.push(new Promise(res => { img.onload = () => { t.ok = true; res(); window.dispatchEvent(new Event('cc-redraw')); }; img.onerror = () => res(); }));
+      img.src = `${base}${dir}/${z}-${x}-${y}.jpg`;
+      tiles.push(t);
+    }
+    return (ds._sat = { tiles, ready: Promise.all(loads) });
+  }
+  // Exports wait for this, so a video never starts with missing tiles.
+  PS.transitReady = (ds, o) => (o?.chart === 'transit' && o.basemap === 'satellite' && ds?._transit ? transitSat(ds)?.ready : null) || Promise.resolve();
 
   // Full-bleed map behind the title and footer (drawn first), so the city fills the frame.
   CHART_DRAW.transitBackdrop = function (ctx, L, st) {
@@ -1020,18 +1048,37 @@
     const k = Math.min(W * 0.98 / vw, (L.footY - C.y) * 1.32 / vh, H * 0.86 / vh);
     const cx = W / 2, cy = C.y + (L.footY - C.y) * 0.56;
     const X = x => cx + (x - (vb[0] + vw / 2)) * k, Y = y => cy - (y - (vb[1] + vh / 2)) * k;
+    const o = st.o, V = transitV(ds, o), shown = modes.map(m => V.ids.includes(m.id));
+    const base = o.basemap === 'satellite' && G.g.sat ? 'satellite' : o.basemap === 'streets' && G.roads.length ? 'streets' : 'drawn';
     ctx.save();
     ctx.globalAlpha = st.aChart;
-    ctx.fillStyle = d3.interpolateLab(T.bg, st.dark ? '#5a8fd6' : '#7fa7d9')(st.dark ? 0.16 : 0.24);
-    ctx.beginPath();
-    for (const ring of G.water) { ring.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.closePath(); }
-    ctx.fill('evenodd');
+    if (base === 'satellite') {
+      // Imagery under a theme-colored wash so the routes and vehicles stay the brightest thing.
+      const sat = transitSat(ds);
+      for (const t of sat.tiles) if (t.ok) { const l = X(t.l), r = X(t.r), tp = Y(t.t), b = Y(t.b); if (r < 0 || l > W || b < 0 || tp > H) continue; ctx.drawImage(t.img, l, tp, r - l + 0.6, b - tp + 0.6); }
+      ctx.fillStyle = rgba(T.bg, st.dark ? 0.42 : 0.5); ctx.fillRect(0, 0, W, H);
+    } else {
+      ctx.fillStyle = d3.interpolateLab(T.bg, st.dark ? '#5a8fd6' : '#7fa7d9')(st.dark ? 0.16 : 0.24);
+      ctx.beginPath();
+      for (const ring of G.water) { ring.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.closePath(); }
+      ctx.fill('evenodd');
+    }
+    if (base === 'streets') {
+      // Freeways a little heavier than major roads; both quiet, so transit stays on top.
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      for (const c of [2, 1]) {
+        ctx.strokeStyle = rgba(st.dark ? '#ffffff' : T.ink, c === 1 ? (st.dark ? 0.2 : 0.2) : (st.dark ? 0.1 : 0.1)); ctx.lineWidth = (c === 1 ? 2.4 : 1.3) * S;
+        ctx.beginPath();
+        for (const rd of G.roads) if (rd.c === c) rd.pts.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+        ctx.stroke();
+      }
+    }
     // Route network: brighter where more trips have run so far today.
     const rail = m => ['rail', 'commuter'].includes(modes[m]?.id);
     const order = G.order || (G.order = G.shapes.map((s, i) => i).sort((a, b) => (rail(G.shapes[a].m) - rail(G.shapes[b].m)) || G.shapes[a].starts.length - G.shapes[b].starts.length));
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    for (const i of order) {
-      const s = G.shapes[i]; if (s.m < 0) continue;
+    if (o.transitRoutes !== false) for (const i of order) {
+      const s = G.shapes[i]; if (s.m < 0 || !shown[s.m]) continue;
       const ran = st.statik ? s.starts.length : countBefore(s.starts, Tclock);
       const share = Math.sqrt(ran / G.maxN);
       ctx.globalAlpha = st.aChart * (0.08 + (st.dark ? 0.55 : 0.45) * share * (st.statik ? 1 : Math.max(0.35, lit)));
@@ -1044,7 +1091,7 @@
     ctx.globalAlpha = st.aChart * aVeh;
     if (st.dark) ctx.globalCompositeOperation = 'lighter';
     for (const tr of G.trips) {
-      if (tr.t0 > Tclock || tr.t1 < Tclock) continue;
+      if (tr.t0 > Tclock || tr.t1 < Tclock || !shown[tr.m]) continue;
       const f = tripAt(tr, Tclock); if (f == null) continue;
       const s = G.shapes[tr.s], c = colors[tr.m];
       const fb = tripAt(tr, Math.max(tr.t0, Tclock - 240)) ?? f;
@@ -1070,7 +1117,7 @@
     // Place labels: most important first, skipped where they'd collide or sit under the panel or fades.
     const P = transitPanel(C, st), placed = [[P.x - 10 * S, P.y - 10 * S, P.x + P.w + 10 * S, P.y + P.h + 10 * S]];
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const labels = (G.g.labels || []).slice().sort((a, b) => a[3] - b[3]);
+    const labels = o.transitLabels === false ? [] : (G.g.labels || []).slice().sort((a, b) => a[3] - b[3]);
     for (const [name, x, y, rank] of labels) {
       const px = X(x), py = Y(y);
       const size = (rank === 1 ? 28 : rank === 2 ? 19 : 17) * S * st.ts;
@@ -1084,6 +1131,11 @@
       ctx.fillStyle = rank === 1 ? T.ink : T.muted; ctx.fillText(txt, px, py);
     }
     spaced(ctx, 0);
+    if (base === 'satellite') {
+      // Imagery credit (public domain, credit requested), just above the footer.
+      ctx.globalAlpha = st.aChart; ctx.font = font(st, 500, 13 * S * st.ts); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+      ctx.fillStyle = T.faint; ctx.fillText(`Imagery: ${G.g.sat.credit}`, C.x + C.w, botStart - 6 * S);
+    }
     ctx.restore();
   };
 
@@ -1094,8 +1146,9 @@
     if (!G) { ctx.fillStyle = T.muted; ctx.font = font(st, 400, 28 * S); ctx.textBaseline = 'top'; ctx.fillText('Loading the transit map…', C.x, C.y + 40 * S); return; }
     const modes = G.g.modes, colors = modes.map((_, i) => st.pal[i % st.pal.length]);
     const { T: Tclock, peak } = transitClock(st, G);
+    const V = transitV(ds, st.o), shown = modes.map(m => V.ids.includes(m.id));
     const byMode = modes.map(() => 0);
-    for (const tr of G.trips) if (tr.t0 <= Tclock && tr.t1 >= Tclock) byMode[tr.m]++;
+    for (const tr of G.trips) if (shown[tr.m] && tr.t0 <= Tclock && tr.t1 >= Tclock) byMode[tr.m]++;
     const P = transitPanel(C, st), ts = st.ts;
     ctx.fillStyle = rgba(T.bg, st.dark ? 0.86 : 0.9); roundRect(ctx, P.x - 18 * S, P.y - 14 * S, P.w + 36 * S, P.h + 10 * S, 14 * S); ctx.fill();
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -1112,6 +1165,7 @@
     let yy = P.y + clockSize * 1.1, xx = P.x;
     ctx.font = font(st, 600, 22 * S * ts);
     modes.forEach((m, i) => {
+      if (!shown[i]) return;
       const label = `${byMode[i].toLocaleString('en-US')} ${byMode[i] === 1 ? m.one : m.many}`;
       const w = ctx.measureText(label).width + 24 * S;
       if (xx > P.x && xx + w > P.x + P.w) { xx = P.x; yy += 32 * S * ts; }
@@ -1119,7 +1173,7 @@
       ctx.fillStyle = T.ink; ctx.fillText(label, xx + 20 * S, yy); xx += w + 18 * S;
     });
     // The day's curve (all vehicles), filled up to now, with hour ticks.
-    const pts = (ds.series.find(x => x.id === 'all') || ds.series[0]).pts;
+    const pts = V.pts;
     const sy = yy + 40 * S * ts, sh = Math.max(28 * S, P.y + P.h - sy - 26 * S), sw = P.w;
     const vmax = Math.max(1, ...pts.map(p => p.v)), d0 = Date.parse(G.g.day + 'T00:00:00Z');
     const secOf = p => (p.t - d0) / 1000;

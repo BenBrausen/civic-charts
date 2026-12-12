@@ -114,25 +114,28 @@
 
   // Transit maps: one weekday of scheduled service. The numbers come from the same counts the
   // map draws (vehicles on a trip every 5 minutes) plus the build's trip and route totals.
-  function transitFacts(ds) {
-    const tr = ds.transit, all = (ds.series.find(s => s.id === 'all') || ds.series[0]).pts;
+  function transitFacts(ds, o) {
+    const tr = ds.transit, V = PS.transitView(ds, o), all = V.pts;
     const n = x => Number(x).toLocaleString('en-US'), at = s => PS.transitClock ? PS.transitClock(s) : `${Math.floor(s / 3600) % 24}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
     const list = a => (a.length < 3 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
-    const byPeak = tr.modes.filter(m => tr.peak.byMode[m.id]).map(m => `${n(tr.peak.byMode[m.id])} ${tr.peak.byMode[m.id] === 1 ? m.one : m.many}`);
+    const byPeak = V.modes.filter(m => V.peak.byMode[m.id]).map(m => `${n(V.peak.byMode[m.id])} ${V.peak.byMode[m.id] === 1 ? m.one : m.many}`);
     const where = tr.city === 'Twin Cities' ? 'the Twin Cities' : tr.city;
-    const headline = `At the busiest moment of a weekday, ${at(tr.peak.t)}, ${n(tr.peak.v)} ${tr.noun === 'train' ? 'trains' : tr.noun === 'bus' ? 'buses' : 'buses and trains'} are running in ${where}. At midnight, ${n(tr.midnight)}.`;
+    const Cap = x => x[0].toUpperCase() + x.slice(1);
+    const headline = V.all ? `At the busiest moment of a weekday, ${at(V.peak.t)}, ${n(V.peak.v)} ${V.plural} are running in ${where}. At midnight, ${n(V.midnight)}.`
+      : `${Cap(V.plural)} in ${where} are busiest at ${at(V.peak.t)} on a weekday, with ${n(V.peak.v)} running. At midnight, ${n(V.midnight)}.`;
     const facts = [
-      { k: 'peak', text: `Peak: ${list(byPeak)} at ${at(tr.peak.t)}.` },
-      { k: 'count', text: `${n(tr.trips)} scheduled trips on ${n(tr.routes)} routes in one weekday.` },
-      { k: 'span', text: `First trip starts at ${at(tr.first)}; the last ends at ${at(tr.last)}.` },
+      { k: 'peak', text: V.modes.length > 1 ? `Peak: ${list(byPeak)} at ${at(V.peak.t)}.` : `Peak: ${n(V.peak.v)} ${V.plural} at ${at(V.peak.t)}.` },
+      { k: 'count', text: V.routes ? `${n(V.trips)} scheduled trips on ${n(V.routes)} routes in one weekday.` : `${n(V.trips)} scheduled ${V.noun} trips in one weekday.` },
     ];
+    if (V.all) facts.push({ k: 'span', text: `First trip starts at ${at(tr.first)}; the last ends at ${at(tr.last)}.` });
+    else facts.push({ k: 'layers', text: `Showing ${list(V.modes.map(m => m.many))} only; ${list(tr.modes.filter(m => !V.ids.includes(m.id)).map(m => m.many))} are hidden.` });
     const first = all[0], last = all.at(-1);
     let peak = first, trough = first; for (const p of all) { if (p.v > peak.v) peak = p; if (p.v < trough.v) trough = p; }
     return { headline, facts, trend: 0, stats: { first, last, peak, trough, avg: all.reduce((a, p) => a + p.v, 0) / all.length } };
   }
 
   function tsFacts(ds, view, o) {
-    if (ds.transit && !ds.combo) return transitFacts(ds);
+    if (ds.transit && !ds.combo) return transitFacts(ds, o);
     if (ds.unit.signWords && !ds.combo) return balanceFacts(ds, view);
     if (ds.gap && !ds.combo && view.series.some(s => s.id === ds.gap.a) && view.series.some(s => s.id === ds.gap.b)) return gapFacts(ds, view);
     const s = view.series[0], pts = s.pts, u = ds.unit, f = ds.frequency;

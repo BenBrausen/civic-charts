@@ -19,6 +19,7 @@
     series: [], entities: [], topN: 10, highlight: '', sortAsc: false, rangeStart: null, rangeEnd: null, handle: '', brand: true,
     motion: 'steady', takeaway: true, takeawayText: '', captions: true, script: '', scriptEdited: false, voice: '', speakPreview: false, music: 'none', aiVoice: 'en-US-Chirp3-HD-Charon',
     kicker: '', title: '', subtitle: '', note: '', colorZero: false, focus: '', compareNational: true, titleEdited: false, minPop: 0, scope: '', compare: [], combineMethod: '',
+    hideModes: [], transitRoutes: true, transitLabels: true, basemap: 'drawn',
   };
   let o = { ...DEFAULTS };
   PS.DEFAULT_OPTIONS = DEFAULTS;
@@ -37,7 +38,7 @@
   function autoSubtitle(ds) {
     const [a, b] = timeBounds(ds) || [];
     if (ds.kind === 'events') return `${ds.unit.label} 2.5 and above, ${PS.fmtDate(a, 'daily')} to ${PS.fmtDate(b, 'daily')}`;
-    if (ds.transit) return `Every scheduled ${ds.transit.noun || 'trip'}, ${new Date(ds.transit.day + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`;
+    if (ds.transit) return `Every scheduled ${PS.transitView(ds, o).noun || 'trip'}, ${new Date(ds.transit.day + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`;
     const range = ds.singleTime ? '' : yearOf(a) === yearOf(b) ? `, ${yearOf(a)}` : `, ${yearOf(o.rangeStart ?? a)}–${yearOf(o.rangeEnd ?? b)}`;
     return `${ds.unit.label}${range}`;
   }
@@ -171,6 +172,9 @@
     requestAnimationFrame(loop);
   }
   $('#playBtn').onclick = () => (S.playing ? pause() : play(S.p >= 1 ? 0 : S.p));
+  // Map tiles arrive after the first paint (satellite base map): repaint once per frame at most.
+  let redrawQ = false;
+  window.addEventListener('cc-redraw', () => { if (S.playing || redrawQ) return; redrawQ = true; requestAnimationFrame(() => { redrawQ = false; if (!S.playing) renderer.draw(S.p); }); });
   $('#scrub').oninput = e => { pause(); S.p = e.target.value / 1000; renderer.draw(S.p); $('#timeLbl').textContent = `${(S.p * o.duration).toFixed(1)}s / ${o.duration}s`; };
   $('#safeToggle').onchange = e => { o.showSafe = e.target.checked; update({ panels: false }); };
 
@@ -210,7 +214,7 @@
     o.zeroBase = !(ds.kind === 'timeseries' && ds.unit.format === 'usd' && false);
     if (ds.zeroLine) o.zeroBase = false;
     S.p = o.format === 'image' ? 1 : 1;
-    $('#freshness').textContent = `${ds.source.publisher.replace(/^U\.S\. /, '')} · data through ${PS.fmtDate(ds.lastObservation, ds.frequency === 'real-time' ? 'daily' : ds.frequency)}`;
+    $('#freshness').textContent = `${ds.source.publisher.replace(/^U\.S\. /, '')} · ${ds.transit ? `weekday schedule for ${PS.fmtDate(ds.transit.day, 'daily')}` : `data through ${PS.fmtDate(ds.lastObservation, ds.frequency === 'real-time' ? 'daily' : ds.frequency)}`}`;
     update(); renderStep();
     // Keep the address bar on the dataset's own page so reloads and copied URLs land here.
     if (!keepUrl && !EMBED && !RENDER && !String(id).startsWith('custom-') && history.replaceState && location.pathname !== `/${id}/`) {
@@ -231,7 +235,8 @@
     // (the auto-poster's editor picks it; the wording and numbers are computed from the data).
     if (/^(change:\d{1,3}|since:\d{4}-\d{2}-\d{2}|record)$/.test(qs.get('angle') || '')) o.angle = qs.get('angle');
     o.showSafe = false; pause(); S.p = 1; update();
-    await document.fonts.ready; renderer.layout = null; update({ panels: false });
+    if (['drawn', 'streets', 'satellite'].includes(qs.get('basemap'))) o.basemap = qs.get('basemap');
+    await document.fonts.ready; await PS.transitReady(S.ds, o); renderer.layout = null; update({ panels: false });
     const ds = S.comboDs || S.ds, link = PS.shareLink(S.ds.id, o, S.state, DEFAULTS, autoOpts());
     const caps = PS.postCaptions(ds.combo ? { ...ds, topic: S.ds.topic } : { ...S.ds, topic: S.ds.topic }, S.analysis, { ...o, title: o.title || S.ds.title }, link);
     const cat = S.catalog.find(c => c.id === S.ds.id) || {};
@@ -803,6 +808,7 @@
     if (t.dataset.theme) { o.theme = t.dataset.theme; o.bg = ''; update(); renderStep(); return; }
     if (t.dataset.pal) { o.palette = t.dataset.pal; update(); renderStep(); return; }
     if (t.dataset.ramp) { o.ramp = t.dataset.ramp; update(); renderStep(); return; }
+    if (t.dataset.basemap) { o.basemap = t.dataset.basemap; update(); renderStep(); return; }
     if (t.dataset.fmt) { o.format = t.dataset.fmt; S.p = 1; update(); renderStep(); return; }
     const act = t.dataset.act; if (!act) return;
     ACTIONS[act]?.(t);
@@ -873,6 +879,7 @@
     png: async () => {
       if (gate()) return;
       const prev = o.format; o.format = 'image'; update({ panels: false });
+      await PS.transitReady(S.ds, o); renderer.draw(S.p);
       const raw = await new Promise(r => renderer.canvas.toBlob(r, 'image/png'));
       const ds = S.comboDs || S.ds;
       const blob = await PS.pngWithMeta(raw, { Title: o.title, Description: o.takeawayText || S.analysis.headline, Source: `${ds.source.publisher}${ds.source.dataset ? ', ' + ds.source.dataset : ''}`, 'Source URL': ds.source.url, Author: o.handle, Software: 'Civic Charts', 'Creation Time': new Date().toUTCString(), Comment: PS.shareLink(S.ds.id, o, S.state, DEFAULTS, autoOpts()) || '' });
@@ -961,6 +968,7 @@
       $('#cancelExport').hidden = false;
       try {
         const prev = o.format; o.format = 'video'; update({ panels: false });
+        await PS.transitReady(S.ds, o);
         const audioBuffer = await soundtrack();
         if (musicMood() !== 'none') PS.track('add_music', { mood: musicMood(), with_voice: !!S.audio });
         const { blob, ext } = await PS.exportVideo({ renderer, duration: o.duration, audioBuffer, signal: ctrl.signal, onProgress: p => (bar.style.width = (p * 100).toFixed(1) + '%') });
@@ -1016,6 +1024,16 @@
   });
   $('#stepBody').addEventListener('change', e => {
     const el = e.target;
+    if (el.dataset.hidemode != null) {
+      // Transit layers: at least one kind of vehicle stays on (an empty map says nothing).
+      const boxes = [...document.querySelectorAll('[data-hidemode]')];
+      if (!boxes.some(b => b.checked)) { el.checked = true; return; }
+      const wasAuto = o.subtitle === autoSubtitle(S.ds);
+      o.hideModes = boxes.filter(b => !b.checked).map(b => b.value);
+      if (wasAuto) o.subtitle = autoSubtitle(S.ds);
+      Object.assign(o, { takeawayText: '' });
+      update(); return;
+    }
     if (el.dataset.multi) {
       const k = el.dataset.multi;
       o[k] = [...document.querySelectorAll(`[data-multi="${k}"]:checked`)].map(x => x.value).slice(0, 4);
@@ -1070,6 +1088,13 @@
     if (['line', 'area'].includes(o.chart)) html += check('zeroBase', 'Start axis at zero (recommended)') + check('annotate', 'Label the peak');
     if (o.chart === 'columns' && ds.kind !== 'events') html += check('highlightLast', 'Highlight latest year');
     if (o.chart === 'choropleth') html += check('colorZero', 'Color scale starts at zero');
+    if (o.chart === 'transit' && ds.transit) {
+      const hide = o.hideModes || [], g = ds._transit || {};
+      html += field('Vehicles', ds.transit.modes.map(m => `<label class="chk"><input type="checkbox" data-hidemode value="${esc(m.id)}" ${hide.includes(m.id) ? '' : 'checked'}> ${esc(m.name)}</label>`).join('') + '<p class="muted">The counts, the busiest moment and the headline follow what you show.</p>');
+      html += field('Map layers', check('transitRoutes', 'Route lines') + check('transitLabels', 'Place names'));
+      const bases = [['drawn', 'Drawn', 'Water only, cleanest'], ...(g.roads?.length ? [['streets', 'Streets', 'Adds freeways and major roads']] : []), ...(g.sat ? [['satellite', 'Satellite', 'USGS aerial imagery']] : [])];
+      if (bases.length > 1) html += `<h3>Base map</h3><div class="chips">${bases.map(([id, name, d]) => `<button class="chip ${(o.basemap || 'drawn') === id ? 'active' : ''}" data-basemap="${id}" title="${esc(d)}">${name}</button>`).join('')}</div>`;
+    }
     // (Time range is shown first in Chart options; see rangeHTML.)
     html += '<h3>Motion</h3>' + field('Pacing', select('motion', [['steady', 'Steady (best for reading values)'], ['smooth', 'Smooth (eases in and out)']]));
     return html;
@@ -1274,6 +1299,7 @@
     const label = t.textContent; t.disabled = true; t.textContent = busy;
     const prevP = o.platform, prevF = o.format, prevSafe = o.showSafe;
     o.platform = platform; o.format = 'image'; o.showSafe = false; update({ panels: false });
+    await PS.transitReady(S.ds, o);
     try {
       renderer.draw(1);
       const [blob, name, type, msg] = await build(renderer.canvas.toDataURL('image/png'), PS.PLATFORMS[platform]);
@@ -1558,15 +1584,19 @@
       requestAnimationFrame(() => { $('#controls').scrollTop = resume.scroll || 0; if (resume.winScroll) scrollTo(0, resume.winScroll); });
       toast(`Picked up where you left off: ${o.title || S.ds.title}`);
     }
-    if (RENDER) await setupRender();
     sessionReady = true; saveSession();
     if (shared && S.ds?.id === shared.d) {
       // Rebuild exactly what was shared, from the official data: settings only, never data.
       Object.assign(o, shared.o);
+      // Links leave out a subtitle that matched the automatic one; recompute it for these settings
+      // (a time range or transit layers change it).
+      if (!('subtitle' in shared.o)) o.subtitle = autoSubtitle(S.ds);
       for (const id of o.compare || []) { try { S.compareDs.set(id, await PS.loadDataset(id)); } catch { } }
       renderPlatforms(); update(); renderStep();
       if (!EMBED && !RENDER) toast('Rebuilt from the official data.');
     }
+    // After any shared settings, so the render hook's captions describe the same chart it draws.
+    if (RENDER) await setupRender();
     if (EMBED) {
       const ds = S.comboDs || S.ds, full = location.href.replace(/[?&]embed=1/, '');
       const stale = S.integrity?.blocks.length;

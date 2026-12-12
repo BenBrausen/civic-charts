@@ -506,4 +506,29 @@
     const gap = (+PS.parseDate(times.at(-1)) - +PS.parseDate(times[0])) / (times.length - 1) / 864e5;
     return gap > 300 ? 'annual' : gap > 80 ? 'quarterly' : gap > 25 ? 'monthly' : gap > 5 ? 'weekly' : 'daily';
   }
+
+  // ---------- transit: which vehicles are shown ----------
+  // o.hideModes lists modes switched off in the layer options. Everything that states a number
+  // (the panel, the headline, the subtitle, the busiest moment) uses this, so the words always
+  // match what's drawn. With every mode shown it returns the build's own figures unchanged.
+  PS.transitView = (ds, o = {}) => {
+    const tr = ds.transit, hide = (o.hideModes || []).filter(id => tr.modes.some(m => m.id === id));
+    const modes = tr.modes.filter(m => !hide.includes(m.id));
+    if (!hide.length || !modes.length) {
+      return { all: true, modes: tr.modes, ids: tr.modes.map(m => m.id), pts: (ds.series.find(s => s.id === 'all') || ds.series[0]).pts, peak: tr.peak, midnight: tr.midnight, trips: tr.trips, routes: tr.routes, noun: tr.noun, plural: tr.noun === 'train' ? 'trains' : tr.noun === 'bus' ? 'buses' : 'buses and trains' };
+    }
+    const ser = modes.map(m => ds.series.find(s => s.id === m.id)).filter(Boolean);
+    const pts = ser[0].pts.map((p, i) => ({ t: p.t, v: ser.reduce((a, s) => a + (s.pts[i]?.v || 0), 0) }));
+    let pk = 0; pts.forEach((p, i) => { if (p.v > pts[pk].v) pk = i; });
+    const d0 = Date.parse(tr.day + 'T00:00:00Z'), secOf = t => Math.round((t - d0) / 1000);
+    const byMode = Object.fromEntries(modes.map((m, j) => [m.id, ser[j].pts[pk]?.v || 0]));
+    const mid = pts.find(p => secOf(p.t) >= 86400);
+    const rail = modes.every(m => ['rail', 'commuter'].includes(m.id)), bus = modes.every(m => ['bus', 'brt'].includes(m.id));
+    return {
+      all: false, modes, ids: modes.map(m => m.id), pts, peak: { t: secOf(pts[pk].t), v: pts[pk].v, byMode }, midnight: mid ? mid.v : 0,
+      trips: modes.reduce((a, m) => a + (tr.byMode?.[m.id] || 0), 0), routes: null,
+      noun: modes.length === 1 ? modes[0].one : rail ? 'train' : bus ? 'bus' : 'bus and train',
+      plural: modes.length === 1 ? modes[0].many : rail ? 'trains' : bus ? 'buses' : 'buses and trains',
+    };
+  };
 })(window.PS);
