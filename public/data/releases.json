@@ -1,5 +1,53 @@
 [
  {
+  "id": "job-postings",
+  "title": "Job postings on Indeed",
+  "released": "2026-12-11T23:59:25.748Z",
+  "lastObservation": "2026-12-04",
+  "previousObservation": "2026-11-13",
+  "latest": {
+   "t": "2026-12-04",
+   "v": 107.13
+  },
+  "previous": {
+   "t": "2026-11-13",
+   "v": 106.23
+  },
+  "unit": {
+   "label": "Job postings index (Feb 1, 2020 = 100)",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "weekly",
+  "topic": "economy",
+  "publisher": "Indeed Hiring Lab"
+ },
+ {
+  "id": "business-applications",
+  "title": "New business applications by state",
+  "released": "2026-12-11T23:59:25.748Z",
+  "lastObservation": "2026-11-01",
+  "previousObservation": "2026-10-01",
+  "latest": {
+   "t": "2026-11-01",
+   "v": 150.2,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2026-10-01",
+   "v": 146.8,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Business applications per 100,000 residents (monthly)",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "monthly",
+  "topic": "economy",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
   "id": "mortgage-rate",
   "title": "30-year mortgage rate",
   "released": "2026-12-11T09:11:02.049Z",
