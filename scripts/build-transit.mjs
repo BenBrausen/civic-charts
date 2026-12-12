@@ -327,7 +327,7 @@ async function buildCity(key, cfg) {
     unit: { label: 'Vehicles in service', format: 'number', decimals: 0 },
     description: `Every scheduled ${tripWord} trip in ${cfg.shortName || cfg.name} on one weekday (${day}), from the transit agencies' published schedules: ${stats.trips.toLocaleString('en-US')} trips on ${stats.routes.size} routes.`,
     source: { publisher: pubs.join(', '), short: cfg.feeds.map(f => f.short || f.publisher).join(', '), dataset: `GTFS schedule feed${pubs.length > 1 ? 's' : ''}, weekday service on ${new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`, url: cfg.feeds[0].landing || cfg.feeds[0].url, portal: 'its GTFS schedule feed' },
-    tier: 'local', geoPlace: { city: cfg.name, state: cfg.state },
+    tier: 'local', geoPlace: { city: cfg.name, state: cfg.state }, hashtags: cfg.hashtags || [],
     howToRead: ['Each dot is one bus or train on its scheduled trip. Brighter routes run more often.', 'The count is vehicles on a trip at that moment, from the published weekday schedule.'],
     caveats: ['Scheduled service, not live GPS: real buses run early or late, and some trips are canceled.', 'Counts trips underway, so a vehicle waiting between trips is not counted.'],
     retrieved: new Date().toISOString(), lastObservation: day, defaultChart: 'transit', defaultSeries: ['all'],

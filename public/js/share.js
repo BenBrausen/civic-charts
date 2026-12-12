@@ -7,7 +7,8 @@
     education: ['Education'], safety: ['PublicSafety'], environment: ['Climate', 'Environment'], energy: ['Energy'], transportation: ['Transportation'],
     government: ['PublicPolicy', 'Budget'], people: ['Census', 'Demographics'], world: ['GlobalData'], elections: ['Elections', 'Vote'],
   };
-  const tags = ds => ['DataViz', 'OpenData', ...(TOPIC_TAGS[ds.topic] || [])].map(t => '#' + t);
+  // Local datasets (transit maps) add their own place tags, which is how locals find them.
+  const tags = ds => ['DataViz', 'OpenData', ...(ds.hashtags || []), ...(TOPIC_TAGS[ds.topic] || [])].map(t => '#' + t);
   const sourceText = ds => `${ds.source.publisher}${ds.source.dataset ? ', ' + ds.source.dataset : ''}`;
   const cut = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
 

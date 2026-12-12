@@ -5,6 +5,7 @@
     "shortName": "the Twin Cities",
     "state": "MN",
     "timeZone": "America/Chicago",
+    "hashtags": ["TwinCities", "Minneapolis", "StPaul", "PublicTransit"],
     "feeds": [
       {
         "publisher": "Metro Transit (Metropolitan Council)",
