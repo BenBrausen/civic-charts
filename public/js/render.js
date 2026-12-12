@@ -974,7 +974,8 @@
     const maxN = Math.max(1, ...shapes.map(s => s.starts.length));
     const water = (g.water || []).map(r => { const f = decDelta(r); const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]); return pts; });
     const roads = (g.roads || []).map(([c, r]) => { const f = decDelta(r); const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]); return { c, pts }; });
-    return (ds._transitDec = { g, shapes, trips, water, roads, maxN, view: g.view });
+    const traffic = (g.traffic?.segs || []).map(([v, r]) => { const f = decDelta(r); const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]); return { v: v * 100, pts }; }).sort((a, b) => a.v - b.v);
+    return (ds._transitDec = { g, shapes, trips, water, roads, traffic, maxN, view: g.view });
   }
   const countBefore = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= v) lo = m + 1; else hi = m; } return lo; };
   // Point at fraction f (0..1) along a shape.
@@ -1073,6 +1074,19 @@
         ctx.stroke();
       }
     }
+    // Road traffic (FHWA HPMS measured daily counts): width and brightness grow with volume,
+    // quietest first so the busiest freeways sit on top. One hue, so more always reads as more.
+    const showTraffic = o.traffic && G.traffic.length;
+    if (showTraffic) {
+      const tc = st.dark ? '#c48cff' : '#7b3fb8', vmaxT = G.g.traffic.max || 1;
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      for (const sg of G.traffic) {
+        const u = Math.sqrt(Math.min(1, sg.v / vmaxT));
+        ctx.globalAlpha = st.aChart * (0.12 + 0.6 * u); ctx.strokeStyle = tc; ctx.lineWidth = (0.8 + 6.5 * u) * S;
+        ctx.beginPath(); sg.pts.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.stroke();
+      }
+      ctx.globalAlpha = st.aChart;
+    }
     // Route network: brighter where more trips have run so far today.
     const rail = m => ['rail', 'commuter'].includes(modes[m]?.id);
     const order = G.order || (G.order = G.shapes.map((s, i) => i).sort((a, b) => (rail(G.shapes[a].m) - rail(G.shapes[b].m)) || G.shapes[a].starts.length - G.shapes[b].starts.length));
@@ -1131,10 +1145,25 @@
       ctx.fillStyle = rank === 1 ? T.ink : T.muted; ctx.fillText(txt, px, py);
     }
     spaced(ctx, 0);
-    if (base === 'satellite') {
-      // Imagery credit (public domain, credit requested), just above the footer.
+    // Credits for the layers in use (public domain; credit requested), just above the footer.
+    const credits = [base === 'satellite' && `Imagery: ${G.g.sat.credit}`, showTraffic && `Traffic counts: FHWA HPMS ${G.g.traffic.year}`].filter(Boolean);
+    if (credits.length) {
       ctx.globalAlpha = st.aChart; ctx.font = font(st, 500, 13 * S * st.ts); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = T.faint; ctx.fillText(`Imagery: ${G.g.sat.credit}`, C.x + C.w, botStart - 6 * S);
+      ctx.fillStyle = T.faint; ctx.fillText(credits.join(' · '), C.x + C.w, botStart - 6 * S);
+    }
+    if (showTraffic) {
+      // Key: line weights for three volumes, labeled in vehicles per day.
+      const tc = st.dark ? '#c48cff' : '#7b3fb8', vmaxT = G.g.traffic.max || 1, yk = botStart - 34 * S * st.ts;
+      const nice = v => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(Math.round(v)));
+      const steps = [25000, 100000, 200000].filter(v => v < vmaxT * 1.05);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = font(st, 600, 15 * S * st.ts);
+      let xk = C.x; ctx.fillStyle = T.muted; const lead = 'Road traffic, vehicles a day:'; ctx.fillText(lead, xk, yk); xk += ctx.measureText(lead).width + 12 * S;
+      for (const v of steps) {
+        const u = Math.sqrt(Math.min(1, v / vmaxT));
+        ctx.globalAlpha = st.aChart * (0.12 + 0.6 * u); ctx.strokeStyle = tc; ctx.lineWidth = (0.8 + 6.5 * u) * S; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(xk, yk); ctx.lineTo(xk + 26 * S, yk); ctx.stroke();
+        ctx.globalAlpha = st.aChart; ctx.fillStyle = T.muted; ctx.fillText(nice(v), xk + 34 * S, yk); xk += 34 * S + ctx.measureText(nice(v)).width + 16 * S;
+      }
     }
     ctx.restore();
   };

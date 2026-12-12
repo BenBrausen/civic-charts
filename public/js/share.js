@@ -13,7 +13,7 @@
   const cut = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
 
   // ---------- share links: settings only, rebuilt from official data on open ----------
-  const LINK_KEYS = ['hideModes', 'transitRoutes', 'transitLabels', 'basemap', 'chart', 'platform', 'format', 'duration', 'theme', 'palette', 'customColors', 'ramp', 'headFont', 'bodyFont', 'accent', 'bg', 'bgGradient', 'radius',
+  const LINK_KEYS = ['hideModes', 'transitRoutes', 'transitLabels', 'basemap', 'traffic', 'chart', 'platform', 'format', 'duration', 'theme', 'palette', 'customColors', 'ramp', 'headFont', 'bodyFont', 'accent', 'bg', 'bgGradient', 'radius',
     'lineWidth', 'grid', 'textScale', 'annotate', 'zeroBase', 'series', 'entities', 'topN', 'highlight', 'sortAsc', 'rangeStart', 'rangeEnd', 'handle', 'brand', 'motion',
     'takeaway', 'takeawayText', 'captions', 'titleStyle', 'kicker', 'title', 'subtitle', 'note', 'colorZero', 'minPop', 'compare', 'combineMethod', 'titleEdited'];
   const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

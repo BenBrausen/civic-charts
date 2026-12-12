@@ -19,7 +19,7 @@
     series: [], entities: [], topN: 10, highlight: '', sortAsc: false, rangeStart: null, rangeEnd: null, handle: '', brand: true,
     motion: 'steady', takeaway: true, takeawayText: '', captions: true, script: '', scriptEdited: false, voice: '', speakPreview: false, music: 'none', aiVoice: 'en-US-Chirp3-HD-Charon',
     kicker: '', title: '', subtitle: '', note: '', colorZero: false, focus: '', compareNational: true, titleEdited: false, minPop: 0, scope: '', compare: [], combineMethod: '',
-    hideModes: [], transitRoutes: true, transitLabels: true, basemap: 'drawn',
+    hideModes: [], transitRoutes: true, transitLabels: true, basemap: 'drawn', traffic: false,
   };
   let o = { ...DEFAULTS };
   PS.DEFAULT_OPTIONS = DEFAULTS;
@@ -1091,7 +1091,7 @@
     if (o.chart === 'transit' && ds.transit) {
       const hide = o.hideModes || [], g = ds._transit || {};
       html += field('Vehicles', ds.transit.modes.map(m => `<label class="chk"><input type="checkbox" data-hidemode value="${esc(m.id)}" ${hide.includes(m.id) ? '' : 'checked'}> ${esc(m.name)}</label>`).join('') + '<p class="muted">The counts, the busiest moment and the headline follow what you show.</p>');
-      html += field('Map layers', check('transitRoutes', 'Route lines') + check('transitLabels', 'Place names'));
+      html += field('Map layers', check('transitRoutes', 'Route lines') + check('transitLabels', 'Place names') + (g.traffic ? check('traffic', `Road traffic (vehicles a day, FHWA ${g.traffic.year} counts)`) : ''));
       const bases = [['drawn', 'Drawn', 'Water only, cleanest'], ...(g.roads?.length ? [['streets', 'Streets', 'Adds freeways and major roads']] : []), ...(g.sat ? [['satellite', 'Satellite', 'USGS aerial imagery']] : [])];
       if (bases.length > 1) html += `<h3>Base map</h3><div class="chips">${bases.map(([id, name, d]) => `<button class="chip ${(o.basemap || 'drawn') === id ? 'active' : ''}" data-basemap="${id}" title="${esc(d)}">${name}</button>`).join('')}</div>`;
     }

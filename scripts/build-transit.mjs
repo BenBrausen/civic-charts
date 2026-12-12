@@ -338,6 +338,52 @@ async function buildCity(key, cfg) {
     } catch (e) { console.warn(`  roads ${st}: ${e.message} (streets map draws without them)`); }
   }
 
+  // 10b. Road traffic: FHWA's Highway Performance Monitoring System (HPMS), which every state DOT
+  // submits each year. AADT = annual average daily traffic, the count of vehicles on a road
+  // segment on an average day. Measured counts, not an animation: drawn as a static layer.
+  // The newest HPMS_FULL_<ST>_<year> service on geo.dot.gov is found automatically.
+  let traffic = null;
+  if (cfg.state && !process.env.TRANSIT_NO_TRAFFIC) {
+    try {
+      const HOST = 'https://geo.dot.gov/server/rest/services/Hosted';
+      const json = async u => JSON.parse(strFromU8(await download(u)));
+      const list = await json(`${HOST}?f=json`);
+      const svc = (list.services || []).map(x => /HPMS_FULL_([A-Z]{2})_(\d{4})$/i.exec(x.name.split('/').pop())).filter(m => m && m[1].toUpperCase() === cfg.state).sort((a, b) => b[2] - a[2])[0];
+      if (!svc) throw new Error(`no HPMS service for ${cfg.state}`);
+      const base = `${HOST}/${svc[0]}/FeatureServer`;
+      const layers = (await json(`${base}/layers?f=json`)).layers || [];
+      const lyr = layers.find(l => /polyline/i.test(l.geometryType) && (l.fields || []).some(f => /^aadt$/i.test(f.name)));
+      if (!lyr) throw new Error(`${svc[0]}: no polyline layer with an AADT field (layers: ${layers.map(l => l.name).join(', ')})`);
+      const fAadt = lyr.fields.find(f => /^aadt$/i.test(f.name)).name;
+      const fSys = lyr.fields.find(f => /^f_system$/i.test(f.name))?.name;
+      const fRoute = lyr.fields.find(f => /^route_number$/i.test(f.name))?.name;
+      const [w, s0] = [box[0] / kx + lon0, box[1] / ky + lat0], [e, n0] = [box[2] / kx + lon0, box[3] / ky + lat0];
+      // Arterials and up (functional class 1-4): the roads with measured counts that read at metro scale.
+      const where = encodeURIComponent(`${fAadt} > 0${fSys ? ` AND ${fSys} <= 4` : ''}`);
+      const segs = []; let off = 0, year = +svc[2];
+      for (let page = 0; page < 200; page++) {
+        const q = await json(`${base}/${lyr.id}/query?f=json&where=${where}&geometry=${w},${s0},${e},${n0}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=${[fAadt, fSys, fRoute].filter(Boolean).join(',')}&returnGeometry=true&outSR=4326&maxAllowableOffset=0.0002&geometryPrecision=5&resultOffset=${off}&resultRecordCount=2000&orderByFields=${lyr.objectIdField || 'objectid'}`);
+        if (q.error) throw new Error(`${svc[0]} query: ${q.error.message}`);
+        for (const ft of q.features || []) {
+          const v = +ft.attributes[fAadt]; if (!(v > 0)) continue;
+          for (const path of ft.geometry?.paths || []) {
+            const m = path.map(([lon, lat]) => xy(lon, lat)); if (m.length < 2 || !m.some(inBox)) continue;
+            const keep = simplify(m, 20);
+            const flat = []; keep.forEach(k => flat.push(Math.round(m[k][0] / 10), Math.round(m[k][1] / 10)));
+            segs.push([Math.round(v / 100), enc(flat)]);
+          }
+        }
+        if (!q.exceededTransferLimit && (q.features || []).length < 2000) break;
+        off += (q.features || []).length;
+      }
+      if (segs.length) {
+        const top = segs.reduce((a, x) => Math.max(a, x[0]), 0) * 100;
+        traffic = { segs, year, max: top, source: 'FHWA Highway Performance Monitoring System', service: svc[0] };
+      }
+      console.log(`  traffic: ${svc[0]} (layer ${lyr.name}, fields ${fAadt}/${fSys || '-'}), ${segs.length} segments, busiest ${(traffic?.max || 0).toLocaleString('en-US')} vehicles/day`);
+    } catch (e) { console.warn(`  traffic: ${e.message} (traffic layer hidden)`); }
+  }
+
   // 11. Satellite imagery: USGS National Map orthoimagery (public domain), Web Mercator tiles at
   // zoom 12 (about 25 m per pixel here). Served from our own site so videos can export it.
   // Tiles already on disk are kept: imagery changes rarely, and unchanged files don't grow the repo.
@@ -373,7 +419,7 @@ async function buildCity(key, cfg) {
   await fs.writeFile(path.join(ROOT, 'public', geoFile), JSON.stringify({
     v: 1, city: cfg.name, day, start, end, bin: BIN, unit: 10, view: vb.map(v => Math.round(v / 10)), center: [lon0, lat0],
     modes: MODE_ORDER.map(m => ({ id: m, name: MODE_NAMES[m][0], one: MODE_NAMES[m][1], many: MODE_NAMES[m][2] })),
-    shapes: shapesEnc, trips: tripOut, water, roads, sat, labels,
+    shapes: shapesEnc, trips: tripOut, water, roads, traffic, sat, labels,
   }));
 
   // 12. The dataset: vehicles in service through the day, one series per mode.
