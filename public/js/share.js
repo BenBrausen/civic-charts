@@ -7,8 +7,11 @@
     education: ['Education'], safety: ['PublicSafety'], environment: ['Climate', 'Environment'], energy: ['Energy'], transportation: ['Transportation'],
     government: ['PublicPolicy', 'Budget'], people: ['Census', 'Demographics'], world: ['GlobalData'], elections: ['Elections', 'Vote'],
   };
-  // Local datasets (transit maps) add their own place tags, which is how locals find them.
-  const tags = ds => ['DataViz', 'OpenData', ...(ds.hashtags || []), ...(TOPIC_TAGS[ds.topic] || [])].map(t => '#' + t);
+  // Hashtags, most important first, so each network can keep the top few within its limit:
+  // #CivicCharts on every post (one tag that finds them all), then place tags (local datasets
+  // like transit maps, how locals find them), then the topic, then the general data tags.
+  // Limits: TikTok 5 and Instagram 5 (both widely reported), Threads 1 topic tag.
+  const tags = (ds, max = 8) => [...new Set(['CivicCharts', ...(ds.hashtags || []), ...(TOPIC_TAGS[ds.topic] || []), 'DataViz', 'OpenData'])].slice(0, max).map(t => '#' + t);
   const sourceText = ds => `${ds.source.publisher}${ds.source.dataset ? ', ' + ds.source.dataset : ''}`;
   const cut = (s, n) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
 
@@ -41,18 +44,18 @@
     const facts = (a.facts || []).slice(0, 3).map(f => f.text);
     const read = ds.howToRead?.[0] || a.howTo || '';
     const src = `Source: ${sourceText(ds)}${ds.source.url ? ' ' + ds.source.url : ''}`;
-    const T = tags(ds).join(' ');
+    const T = tags(ds).join(' '), T5 = tags(ds, 5).join(' '), T3 = tags(ds, 3).join(' ');
     const linkLine = link ? `Explore the data: ${link}` : '';
     return {
-      linkedin: cut([o.title, '', take, '', ...facts.map(f => '• ' + f), read ? `\nHow to read it: ${read}` : '', '', src, linkLine, '', T].filter(x => x !== null).join('\n').replace(/\n{3,}/g, '\n\n'), 3000),
-      facebook: cut([o.title, '', take, '', ...facts.slice(0, 2), '', src, linkLine].join('\n').replace(/\n{3,}/g, '\n\n'), 2000),
+      linkedin: cut([o.title, '', take, '', ...facts.map(f => '• ' + f), read ? `\nHow to read it: ${read}` : '', '', src, linkLine, '', T5].filter(x => x !== null).join('\n').replace(/\n{3,}/g, '\n\n'), 3000),
+      facebook: cut([o.title, '', take, '', ...facts.slice(0, 2), '', src, linkLine, '', T3].join('\n').replace(/\n{3,}/g, '\n\n'), 2000),
       x: (() => { const tail = `\n\nSource: ${ds.source.publisher}${link ? '\n' + link : ''}`; const room = 280 - (link ? 23 + 1 : 0) - `\n\nSource: ${ds.source.publisher}`.length; return cut(take, room) + tail; })(),
-      instagram: cut([o.title, '', take, '', ...facts, '', `Data: ${sourceText(ds)}`, '', T].join('\n'), 2200),
-      tiktok: cut(`${take} Data: ${ds.source.publisher}. ${T}`, 2200),
-      // Threads: 500 characters, one topic tag works best.
-      threads: (() => { const tail = `\n\nData: ${ds.source.publisher}${link ? '\n' + link : ''}`; const extra = (a.facts || []).map(f => f.text).find(t => !/^Latest:/.test(t)); return cut([take, extra ? '\n\n' + extra : ''].join(''), 500 - tail.length) + tail; })(),
+      instagram: cut([o.title, '', take, '', ...facts, '', `Data: ${sourceText(ds)}`, '', T5].join('\n'), 2200),
+      tiktok: cut(`${take} Data: ${ds.source.publisher}. ${T5}`, 2200),
+      // Threads: 500 characters and one topic tag per post: #CivicCharts.
+      threads: (() => { const tail = `\n\nData: ${ds.source.publisher}${link ? '\n' + link : ''}\n#CivicCharts`; const extra = (a.facts || []).map(f => f.text).find(t => !/^Latest:/.test(t)); return cut([take, extra ? '\n\n' + extra : ''].join(''), 500 - tail.length) + tail; })(),
       // Bluesky: 300 characters including the link.
-      bluesky: (() => { const tail = `\n\nData: ${ds.source.publisher}${link ? '\n' + link : ''}`; return cut(take, 300 - tail.length) + tail; })(),
+      bluesky: (() => { const tail = `\n\nData: ${ds.source.publisher}${link ? '\n' + link : ''}\n#CivicCharts`; return cut(take, 300 - tail.length) + tail; })(),
       // YouTube Shorts: title line (100 max), then the description.
       // Reddit (r/dataisbeautiful and similar): an image post titled "[OC] ...", then a first
       // comment citing the source and the tool. This text is that comment; the title is redditTitle.
