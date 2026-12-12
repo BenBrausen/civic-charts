@@ -1149,7 +1149,8 @@
     const credits = [base === 'satellite' && `Imagery: ${G.g.sat.credit}`, showTraffic && `Traffic counts: FHWA HPMS ${G.g.traffic.year}`].filter(Boolean);
     if (credits.length) {
       ctx.globalAlpha = st.aChart; ctx.font = font(st, 500, 13 * S * st.ts); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillStyle = T.faint; ctx.fillText(credits.join(' · '), C.x + C.w, botStart - 6 * S);
+      ctx.lineWidth = 4 * S; ctx.strokeStyle = rgba(T.bg, 0.85); ctx.strokeText(credits.join(' · '), C.x + C.w, botStart - 6 * S);
+      ctx.fillStyle = T.muted; ctx.fillText(credits.join(' · '), C.x + C.w, botStart - 6 * S);
     }
     if (showTraffic) {
       // Key: line weights for three volumes, labeled in vehicles per day.
@@ -1157,12 +1158,13 @@
       const nice = v => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(Math.round(v)));
       const steps = [25000, 100000, 200000].filter(v => v < vmaxT * 1.05);
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = font(st, 600, 15 * S * st.ts);
-      let xk = C.x; ctx.fillStyle = T.muted; const lead = 'Road traffic, vehicles a day:'; ctx.fillText(lead, xk, yk); xk += ctx.measureText(lead).width + 12 * S;
+      let xk = C.x; const halo = (t, x) => { ctx.globalAlpha = st.aChart; ctx.lineWidth = 4 * S; ctx.strokeStyle = rgba(T.bg, 0.85); ctx.strokeText(t, x, yk); ctx.fillStyle = T.ink; ctx.fillText(t, x, yk); };
+      const lead = 'Road traffic, vehicles a day:'; halo(lead, xk); xk += ctx.measureText(lead).width + 12 * S;
       for (const v of steps) {
         const u = Math.sqrt(Math.min(1, v / vmaxT));
         ctx.globalAlpha = st.aChart * (0.12 + 0.6 * u); ctx.strokeStyle = tc; ctx.lineWidth = (0.8 + 6.5 * u) * S; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(xk, yk); ctx.lineTo(xk + 26 * S, yk); ctx.stroke();
-        ctx.globalAlpha = st.aChart; ctx.fillStyle = T.muted; ctx.fillText(nice(v), xk + 34 * S, yk); xk += 34 * S + ctx.measureText(nice(v)).width + 16 * S;
+        halo(nice(v), xk + 34 * S); xk += 34 * S + ctx.measureText(nice(v)).width + 16 * S;
       }
     }
     ctx.restore();

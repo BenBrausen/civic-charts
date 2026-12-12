@@ -127,7 +127,7 @@
       { k: 'peak', text: V.modes.length > 1 ? `Peak: ${list(byPeak)} at ${at(V.peak.t)}.` : `Peak: ${n(V.peak.v)} ${V.plural} at ${at(V.peak.t)}.` },
       { k: 'count', text: V.routes ? `${n(V.trips)} scheduled trips on ${n(V.routes)} routes in one weekday.` : `${n(V.trips)} scheduled ${V.noun} trips in one weekday.` },
     ];
-    if (V.all) facts.splice(2, 0, { k: 'span', text: `First trip starts at ${at(tr.first)}; the last ends at ${at(tr.last)}.` });
+    if (V.all) facts.splice(2, 0, { k: 'span', text: `The day's first trip starts at ${at(tr.first)}; the last ends at ${at(tr.last)}${tr.last >= 86400 ? ' the next morning' : ''}.` });
     const tf = ds._transit?.traffic;
     if (o?.traffic && tf?.max) facts.push({ k: 'traffic', text: `The busiest road segment on the map carries about ${n(Math.round(tf.max / 1000) * 1000)} vehicles on an average day (FHWA ${tf.year} counts).` });
     if (!V.all) facts.push({ k: 'layers', text: `Showing ${list(V.modes.map(m => m.many))} only; ${list(tr.modes.filter(m => !V.ids.includes(m.id)).map(m => m.many))} are hidden.` });

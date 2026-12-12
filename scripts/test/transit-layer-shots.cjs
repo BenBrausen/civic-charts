@@ -14,12 +14,14 @@ const hash = o => '#c=' + Buffer.from(JSON.stringify({ d: ID, o })).toString('ba
     ['sat-midnight', 'reels', 'midnight', { basemap: 'satellite' }],
     ['sat-newsroom-feed', 'feed', 'newsroom', { basemap: 'satellite' }],
     ['rail-only', 'reels', 'midnight', { hideModes: ['bus', 'brt'] }],
+    ['traffic-midnight', 'reels', 'midnight', { traffic: true }],
+    ['traffic-sat-newsroom', 'feed', 'newsroom', { traffic: true, basemap: 'satellite' }],
     ['no-routes-labels', 'feed', 'civic', { transitRoutes: false, transitLabels: false, basemap: 'streets' }],
   ];
   for (const [name, size, theme, o] of cases) {
     await pg.goto(`http://localhost:8125/?d=${ID}&render=1&size=${size}&format=video&theme=${theme}&case=${name}${hash(o)}`);
     await pg.waitForFunction(() => window.CC_RENDER?.ready, null, { timeout: 60000 });
-    const info = await pg.evaluate(() => ({ h: CC_RENDER.info.headline, sub: CC_RENDER.info.subtitle, blocked: CC_RENDER.info.blocked }));
+    const info = await pg.evaluate(() => ({ facts: CC_RENDER.info.facts, h: CC_RENDER.info.headline, sub: CC_RENDER.info.subtitle, blocked: CC_RENDER.info.blocked }));
     console.log(name, JSON.stringify(info));
     for (const p of [0.6, 1]) { const url = await pg.evaluate(p => CC_RENDER.frame(p), p); fs.writeFileSync(path.join(OUT, `L-${name}-${p}.jpg`), Buffer.from(url.split(',')[1], 'base64')); }
   }
