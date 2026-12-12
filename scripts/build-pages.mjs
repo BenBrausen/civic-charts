@@ -155,7 +155,7 @@ const statePage = ({ title, desc, url, image, ld, body }) => `<!DOCTYPE html>
 const stateCharts = catalog.filter(c => c.geo === 'us-states' && infos[c.id]?.places?.length && (!c.reframes || c.reframes[0] === c.id));
 const states = new Map(); // code -> { name, slug, items: [{ c, info, p }] }
 for (const c of stateCharts) for (const p of infos[c.id].places) {
-  const st = states.get(p.code) || { name: p.name, slug: slug(p.name), items: [] };
+  const st = states.get(p.code) || { code: p.code, name: p.name, slug: slug(p.name), items: [] };
   st.items.push({ c, info: infos[c.id], p }); states.set(p.code, st);
 }
 const stateUrls = [];
@@ -193,7 +193,10 @@ ${info.us?.us ? `<p class="muted">U.S.: ${esc(info.us.us)}. Rank 1 is the highes
   // Most-looked-up topics first.
   const ORDER = ['economy', 'prices', 'housing', 'health', 'people', 'environment', 'safety', 'government', 'technology', 'elections', 'world'];
   const rankT = t => { const i = ORDER.indexOf(st.items.find(x => topicName(x.c.topic) === t)?.c.topic); return i < 0 ? 99 : i; };
-  const sections = Object.entries(byT).sort((a, b) => rankT(a[0]) - rankT(b[0]) || a[0].localeCompare(b[0])).map(([t, its]) => `<h2>${esc(t)}</h2><ul class="list">${its.map(({ c, info, p }) => `<li><a href="/states/${st.slug}/${c.id}/"><b>${esc(measureOf(info))}</b></a>: ${esc(p.headline)}</li>`).join('')}</ul>`).join('');
+  let sections = Object.entries(byT).sort((a, b) => rankT(a[0]) - rankT(b[0]) || a[0].localeCompare(b[0])).map(([t, its]) => `<h2>${esc(t)}</h2><ul class="list">${its.map(({ c, info, p }) => `<li><a href="/states/${st.slug}/${c.id}/"><b>${esc(measureOf(info))}</b></a>: ${esc(p.headline)}</li>`).join('')}</ul>`).join('');
+  // City maps in this state (transit): linked from the state hub so people browsing their state find them.
+  const local = catalog.filter(c => c.geoPlace?.state === st.code && infos[c.id]);
+  if (local.length) sections = `<h2>Maps of ${esc(st.name)} cities</h2><ul class="list">${local.map(c => `<li><a href="/${c.id}/"><b>${esc(infos[c.id].title)}</b></a>: ${esc(infos[c.id].headline)}</li>`).join('')}</ul>` + sections;
   const hubUrl = `${ORIGIN}/states/${st.slug}/`;
   await fs.writeFile(path.join(dir, 'index.html'), statePage({ title: `${st.name} by the Numbers: Jobs, Wages, Housing and More | Civic Charts`,
     desc: `The latest official numbers for ${st.name}: ${st.items.slice(0, 4).map(x => measureOf(x.info).toLowerCase()).join(', ')} and more, each with its rank among states and its source.`, url: hubUrl,
