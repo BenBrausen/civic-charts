@@ -19,12 +19,14 @@
     bars: { name: 'Ranked bars', kinds: ['panel'], icon: 'M4 6h16M4 11h11M4 16h7', desc: 'Compare places at one moment' },
     choropleth: { name: 'Map', kinds: ['panel'], geo: true, icon: 'M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z', desc: 'Shaded map that evolves over time' },
     bubblemap: { name: 'Bubble map', kinds: ['events'], icon: 'M7 9a2 2 0 1 0 0 .1M15 14a4 4 0 1 0 0 .1', desc: 'Events appear where and when they happened' },
+    transit: { name: 'Transit map', kinds: ['timeseries'], transit: true, icon: 'M4 18c4-10 8-2 16-12M6 18a1.5 1.5 0 1 0 0 .1M18 6a1.5 1.5 0 1 0 0 .1', desc: 'Every scheduled bus and train moving through the day' },
   };
   PS.RECOMMENDED = { 'federal-debt': 'area', 'federal-debt-real': 'area', 'state-population': 'barrace', 'world-gdp': 'barrace',
     'life-expectancy': 'choropleth', 'state-unemployment': 'choropleth', 'overdose-deaths': 'choropleth', 'overdose-rate': 'choropleth', earthquakes: 'bubblemap' };
 
   PS.chartsFor = ds => Object.entries(PS.CHARTS)
-    .filter(([id, c]) => c.kinds.includes(ds.kind) && (!c.geo || ds.geo) && !(ds.singleTime && ['line', 'barrace'].includes(id)))
+    .filter(([id, c]) => c.kinds.includes(ds.kind) && (!c.geo || ds.geo) && !(ds.singleTime && ['line', 'barrace'].includes(id))
+      && !!c.transit === !!ds.transit)
     .map(([id, c]) => ({ id, ...c }));
   PS.defaultChart = ds => PS.RECOMMENDED[ds.id] || ds.defaultChart || (ds.kind === 'events' ? (ds.geo ? 'bubblemap' : 'columns') : ds.kind === 'panel' ? (ds.geo ? 'choropleth' : ds.singleTime ? 'bars' : 'barrace') : 'line');
 
@@ -50,6 +52,8 @@
     ds = prepare(structuredClone(ds));
     const c = PS.CATALOG?.find(x => x.id === id);
     if (c) Object.assign(ds, { tier: c.tier, topic: c.topic, sourceId: c.sourceId });
+    // Transit maps keep their route shapes and trip timings in a separate file.
+    if (ds.transit?.file) { try { ds._transit = await fetchJSON(`${DATA}${ds.transit.file}`); } catch (e) { console.warn('transit map', e); } }
     cache.set(id, ds);
     return ds;
   };

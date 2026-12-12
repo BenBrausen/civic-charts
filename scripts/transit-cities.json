@@ -8,6 +8,7 @@
     "feeds": [
       {
         "publisher": "Metro Transit (Metropolitan Council)",
+        "short": "Metro Transit",
         "url": "https://svc.metrotransit.org/mtgtfs/gtfs.zip",
         "landing": "https://svc.metrotransit.org/",
         "license": "Metropolitan Council open data license"

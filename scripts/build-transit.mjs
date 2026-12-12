@@ -278,7 +278,7 @@ async function buildCity(key, cfg) {
   const xs = [], ys = [];
   for (const s of shapeList) for (let i = 0; i < s.m.length; i += Math.max(1, Math.floor(s.m.length / 20))) for (let k = 0; k < Math.min(20, s.trips); k++) { xs.push(s.m[i][0]); ys.push(s.m[i][1]); }
   const q = (a, p) => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(p * (b.length - 1))]; };
-  let vb = [q(xs, 0.01), q(ys, 0.01), q(xs, 0.99), q(ys, 0.99)];
+  let vb = [q(xs, 0.02), q(ys, 0.02), q(xs, 0.98), q(ys, 0.98)];
   const padX = (vb[2] - vb[0]) * 0.06, padY = (vb[3] - vb[1]) * 0.06;
   vb = [vb[0] - padX, vb[1] - padY, vb[2] + padX, vb[3] + padY].map(Math.round);
 
@@ -326,12 +326,12 @@ async function buildCity(key, cfg) {
     id: `transit-${key}`, title: cfg.title, shortTitle: `${cfg.name} transit`, category: 'Transportation', frequency: 'quarterly', kind: 'timeseries',
     unit: { label: 'Vehicles in service', format: 'number', decimals: 0 },
     description: `Every scheduled ${tripWord} trip in ${cfg.shortName || cfg.name} on one weekday (${day}), from the transit agencies' published schedules: ${stats.trips.toLocaleString('en-US')} trips on ${stats.routes.size} routes.`,
-    source: { publisher: pubs.join(', '), dataset: `GTFS schedule feed${pubs.length > 1 ? 's' : ''}, weekday service on ${day}`, url: cfg.feeds[0].landing || cfg.feeds[0].url, portal: 'its GTFS schedule feed' },
+    source: { publisher: pubs.join(', '), short: cfg.feeds.map(f => f.short || f.publisher).join(', '), dataset: `GTFS schedule feed${pubs.length > 1 ? 's' : ''}, weekday service on ${new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`, url: cfg.feeds[0].landing || cfg.feeds[0].url, portal: 'its GTFS schedule feed' },
     tier: 'local', geoPlace: { city: cfg.name, state: cfg.state },
     howToRead: ['Each dot is one bus or train on its scheduled trip. Brighter routes run more often.', 'The count is vehicles on a trip at that moment, from the published weekday schedule.'],
     caveats: ['Scheduled service, not live GPS: real buses run early or late, and some trips are canceled.', 'Counts trips underway, so a vehicle waiting between trips is not counted.'],
     retrieved: new Date().toISOString(), lastObservation: day, defaultChart: 'transit', defaultSeries: ['all'],
-    transit: { file: geoFile, day, peak, midnight, trips: stats.trips, routes: stats.routes.size, byMode: stats.byMode, first, last, modes: MODE_ORDER.map(m => ({ id: m, name: MODE_NAMES[m][0], one: MODE_NAMES[m][1], many: MODE_NAMES[m][2] })), city: cfg.name, agencies: [...new Set(agencies)] },
+    transit: { file: geoFile, day, noun: tripWord, peak, midnight, trips: stats.trips, routes: stats.routes.size, byMode: stats.byMode, first, last, modes: MODE_ORDER.map(m => ({ id: m, name: MODE_NAMES[m][0], one: MODE_NAMES[m][1], many: MODE_NAMES[m][2] })), city: cfg.name, agencies: [...new Set(agencies)] },
     series: [{ id: 'all', name: 'All vehicles', points: pick(total) }, ...MODE_ORDER.map(m => ({ id: m, name: MODE_NAMES[m][0], points: pick(counts[m]) }))],
   };
   await fs.writeFile(path.join(OUT, ds.id + '.json'), JSON.stringify(ds));

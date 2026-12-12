@@ -95,7 +95,8 @@
       const { platform } = scene;
       if (this.canvas.width !== platform.w || this.canvas.height !== platform.h) { this.canvas.width = platform.w; this.canvas.height = platform.h; }
       this.st = PS.resolveStyle(scene.o, platform);
-      this.captions = scene.o.captions && scene.script ? captionChunks(scene.script) : null;
+      // Transit maps narrate themselves (clock and live counts), so no burned-in captions.
+      this.captions = scene.o.captions && scene.script && scene.o.chart !== 'transit' ? captionChunks(scene.script) : null;
       this.layout = null;
     }
 
@@ -184,6 +185,7 @@
       const aHead = o.static ? 1 : ease.out(seg(p, 0, 0.05));
       const aSub = o.static ? 1 : ease.out(seg(p, 0.02, 0.07));
       const aChart = o.static ? 1 : ease.out(seg(p, 0.04, 0.1));
+      if (o.chart === 'transit') CHART_DRAW.transitBackdrop(ctx, L, { ...st, q, p, o, ds: s.ds, view: s.analysis.view, analysis: s.analysis, aChart, statik: !!o.static });
 
       // kicker
       ctx.globalAlpha = aHead;
@@ -948,5 +950,195 @@
       ctx.fillStyle = rgba(d3.color(c).formatHex(), 0.7); ctx.beginPath(); ctx.arc(lx + r, ly, r, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = T.muted; ctx.fillText(String(m), lx + r * 2 + 10 * S, ly); lx += r * 2 + 50 * S;
     });
+  };
+  // ---------- transit: every scheduled bus and train through one weekday ----------
+  // Data: ds._transit (built by scripts/build-transit.mjs). Route shapes and trip timings are
+  // decoded once; each frame places every trip underway at the clock time along its route.
+  const decDelta = s => { const out = []; let v = 0; for (const x of String(s).split(',')) { v += +x; out.push(v); } return out; };
+  function transitGeo(ds) {
+    if (ds._transitDec) return ds._transitDec;
+    const g = ds._transit; if (!g) return null;
+    const shapes = g.shapes.map(s => {
+      const flat = decDelta(s.p), n = flat.length / 2, x = new Float32Array(n), y = new Float32Array(n), cl = new Float32Array(n);
+      for (let i = 0; i < n; i++) { x[i] = flat[i * 2]; y[i] = flat[i * 2 + 1]; if (i) cl[i] = cl[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]); }
+      return { x, y, cl, len: cl[n - 1] || 1, m: s.m, n: s.n, starts: [] };
+    });
+    const trips = g.trips.map(a => {
+      const k = (a.length - 2) / 2, t = new Float64Array(k), f = new Float32Array(k);
+      t[0] = a[2]; f[0] = a[3] / 1000;
+      for (let i = 1; i < k; i++) { t[i] = t[i - 1] + a[2 + i * 2]; f[i] = f[i - 1] + a[3 + i * 2] / 1000; }
+      shapes[a[0]]?.starts.push(t[0]);
+      return { s: a[0], m: a[1], t, f, t0: t[0], t1: t[k - 1] };
+    }).filter(tr => shapes[tr.s]);
+    shapes.forEach(s => s.starts.sort((a, b) => a - b));
+    const maxN = Math.max(1, ...shapes.map(s => s.starts.length));
+    const water = (g.water || []).map(r => { const f = decDelta(r); const pts = []; for (let i = 0; i < f.length; i += 2) pts.push([f[i], f[i + 1]]); return pts; });
+    return (ds._transitDec = { g, shapes, trips, water, maxN, view: g.view });
+  }
+  const countBefore = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= v) lo = m + 1; else hi = m; } return lo; };
+  // Point at fraction f (0..1) along a shape.
+  function alongShape(s, f) {
+    const d = clamp(f, 0, 1) * s.len, i = Math.max(1, Math.min(s.cl.length - 1, countBefore(s.cl, d)));
+    const a = s.cl[i - 1], b = s.cl[i], u = b > a ? (d - a) / (b - a) : 0;
+    return [s.x[i - 1] + (s.x[i] - s.x[i - 1]) * u, s.y[i - 1] + (s.y[i] - s.y[i - 1]) * u, i];
+  }
+  // Where a trip is at clock time T (fraction along its shape), or null if not underway.
+  function tripAt(tr, T) {
+    if (T < tr.t0 || T > tr.t1) return null;
+    let i = 1; while (i < tr.t.length - 1 && tr.t[i] < T) i++;
+    const a = tr.t[i - 1], b = tr.t[i];
+    return tr.f[i - 1] + (tr.f[i] - tr.f[i - 1]) * (b > a ? (T - a) / (b - a) : 1);
+  }
+  const clockText = s => { const h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60; return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+  const hourText = s => { const h = Math.round(s / 3600) % 24; return `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`; };
+  PS.transitClock = clockText;
+
+  // Clock time for frame position p: the day runs from the first trip to the last over the main
+  // part of the video; a still image shows the busiest moment.
+  function transitClock(st, G) {
+    const o = st.o, mainEnd = o.takeaway ? 0.8 : 0.94;
+    if (st.statik) return { T: st.ds.transit.peak.t, lit: 1, peak: true, a: 1 };
+    // After the day plays out, the takeaway shows the busiest moment (so the cover frame does too).
+    if (st.p > mainEnd) return { T: st.ds.transit.peak.t, lit: 1, peak: true, a: ease.out(seg(st.p, mainEnd, mainEnd + 0.04)) };
+    const u = seg(st.p, INTRO, mainEnd);
+    return { T: G.g.start + (G.g.end - G.g.start) * u, lit: u, a: 1 };
+  }
+  // The stats panel sits at the top of the chart area, over the map.
+  const transitPanel = (C, st) => { const S = st.S, w = Math.min(C.w, 560 * S * st.ts); return { x: C.x, y: C.y, w, h: 214 * S * st.ts }; };
+
+  // Full-bleed map behind the title and footer (drawn first), so the city fills the frame.
+  CHART_DRAW.transitBackdrop = function (ctx, L, st) {
+    const S = st.S, T = st.T, ds = st.ds;
+    const G = transitGeo(ds); if (!G) return;
+    const modes = G.g.modes, colors = modes.map((_, i) => st.pal[i % st.pal.length]);
+    const { T: Tclock, lit, a: aVeh } = transitClock(st, G);
+    const C = L.chart, W = L.W, H = L.H;
+    const vb = G.view, vw = vb[2] - vb[0], vh = vb[3] - vb[1];
+    // Fill the width; center the map on the chart area, letting it run under the title and footer.
+    // Fill the width (tall formats) or most of the height (wide ones), centered a little below
+    // the middle of the space between the title and the footer (the stats panel sits on top).
+    const k = Math.min(W * 0.98 / vw, (L.footY - C.y) * 1.32 / vh, H * 0.86 / vh);
+    const cx = W / 2, cy = C.y + (L.footY - C.y) * 0.56;
+    const X = x => cx + (x - (vb[0] + vw / 2)) * k, Y = y => cy - (y - (vb[1] + vh / 2)) * k;
+    ctx.save();
+    ctx.globalAlpha = st.aChart;
+    ctx.fillStyle = d3.interpolateLab(T.bg, st.dark ? '#5a8fd6' : '#7fa7d9')(st.dark ? 0.16 : 0.24);
+    ctx.beginPath();
+    for (const ring of G.water) { ring.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)))); ctx.closePath(); }
+    ctx.fill('evenodd');
+    // Route network: brighter where more trips have run so far today.
+    const rail = m => ['rail', 'commuter'].includes(modes[m]?.id);
+    const order = G.order || (G.order = G.shapes.map((s, i) => i).sort((a, b) => (rail(G.shapes[a].m) - rail(G.shapes[b].m)) || G.shapes[a].starts.length - G.shapes[b].starts.length));
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const i of order) {
+      const s = G.shapes[i]; if (s.m < 0) continue;
+      const ran = st.statik ? s.starts.length : countBefore(s.starts, Tclock);
+      const share = Math.sqrt(ran / G.maxN);
+      ctx.globalAlpha = st.aChart * (0.08 + (st.dark ? 0.55 : 0.45) * share * (st.statik ? 1 : Math.max(0.35, lit)));
+      ctx.strokeStyle = colors[s.m]; ctx.lineWidth = (rail(s.m) ? 3 : 1.5) * S;
+      ctx.beginPath();
+      for (let j = 0; j < s.x.length; j++) (j ? ctx.lineTo(X(s.x[j]), Y(s.y[j])) : ctx.moveTo(X(s.x[j]), Y(s.y[j])));
+      ctx.stroke();
+    }
+    // Vehicles: a trail (the last 4 minutes of travel) and a bright dot.
+    ctx.globalAlpha = st.aChart * aVeh;
+    if (st.dark) ctx.globalCompositeOperation = 'lighter';
+    for (const tr of G.trips) {
+      if (tr.t0 > Tclock || tr.t1 < Tclock) continue;
+      const f = tripAt(tr, Tclock); if (f == null) continue;
+      const s = G.shapes[tr.s], c = colors[tr.m];
+      const fb = tripAt(tr, Math.max(tr.t0, Tclock - 240)) ?? f;
+      const [hx, hy, hi] = alongShape(s, f), [bx, by, bi] = alongShape(s, fb);
+      ctx.strokeStyle = rgba(c, 0.6); ctx.lineWidth = (rail(tr.m) ? 3.6 : 2.4) * S;
+      ctx.beginPath(); ctx.moveTo(X(bx), Y(by));
+      for (let j = bi; j < hi; j++) ctx.lineTo(X(s.x[j]), Y(s.y[j]));
+      ctx.lineTo(X(hx), Y(hy)); ctx.stroke();
+      const r = (rail(tr.m) ? 4.6 : 3.1) * S;
+      ctx.fillStyle = rgba(c, 0.3); ctx.beginPath(); ctx.arc(X(hx), Y(hy), r * 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = st.dark ? d3.interpolateLab(c, '#ffffff')(0.45) : c; ctx.beginPath(); ctx.arc(X(hx), Y(hy), r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    // Fades so the title, footer and takeaway read cleanly over the map.
+    // The bottom fade only covers the footer: the takeaway card at the end is opaque.
+    const topEnd = C.y - 6 * S, botStart = L.footY - 30 * S;
+    let g = ctx.createLinearGradient(0, 0, 0, topEnd + 70 * S);
+    g.addColorStop(0, rgba(T.bg, 0.96)); g.addColorStop(Math.max(0, (topEnd - 30 * S) / (topEnd + 70 * S)), rgba(T.bg, 0.9)); g.addColorStop(1, rgba(T.bg, 0));
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, topEnd + 70 * S);
+    g = ctx.createLinearGradient(0, botStart - 60 * S, 0, H);
+    g.addColorStop(0, rgba(T.bg, 0)); g.addColorStop(Math.min(1, 90 * S / (H - botStart + 60 * S)), rgba(T.bg, 0.9)); g.addColorStop(1, rgba(T.bg, 0.97));
+    ctx.fillStyle = g; ctx.fillRect(0, botStart - 60 * S, W, H - botStart + 60 * S);
+    // Place labels: most important first, skipped where they'd collide or sit under the panel or fades.
+    const P = transitPanel(C, st), placed = [[P.x - 10 * S, P.y - 10 * S, P.x + P.w + 10 * S, P.y + P.h + 10 * S]];
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const labels = (G.g.labels || []).slice().sort((a, b) => a[3] - b[3]);
+    for (const [name, x, y, rank] of labels) {
+      const px = X(x), py = Y(y);
+      const size = (rank === 1 ? 28 : rank === 2 ? 19 : 17) * S * st.ts;
+      ctx.font = font(st, rank === 1 ? 800 : 600, size); spaced(ctx, (rank === 1 ? 1.6 : 1.8) * S);
+      const txt = name.toUpperCase(), w = ctx.measureText(txt).width;
+      const box = [px - w / 2 - 6 * S, py - size * 0.7, px + w / 2 + 6 * S, py + size * 0.7];
+      if (box[0] < 16 * S || box[2] > W - 16 * S || box[1] < C.y + 4 * S || box[3] > botStart - 40 * S) continue;
+      if (placed.some(q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue;
+      placed.push(box);
+      ctx.globalAlpha = st.aChart; ctx.lineWidth = 5 * S; ctx.strokeStyle = rgba(T.bg, 0.85); ctx.strokeText(txt, px, py);
+      ctx.fillStyle = rank === 1 ? T.ink : T.muted; ctx.fillText(txt, px, py);
+    }
+    spaced(ctx, 0);
+    ctx.restore();
+  };
+
+  // In the chart area: the clock, vehicles in service by mode, and the day's curve.
+  CHART_DRAW.transit = function (ctx, C, st) {
+    const S = st.S, T = st.T, ds = st.ds;
+    const G = transitGeo(ds);
+    if (!G) { ctx.fillStyle = T.muted; ctx.font = font(st, 400, 28 * S); ctx.textBaseline = 'top'; ctx.fillText('Loading the transit map…', C.x, C.y + 40 * S); return; }
+    const modes = G.g.modes, colors = modes.map((_, i) => st.pal[i % st.pal.length]);
+    const { T: Tclock, peak } = transitClock(st, G);
+    const byMode = modes.map(() => 0);
+    for (const tr of G.trips) if (tr.t0 <= Tclock && tr.t1 >= Tclock) byMode[tr.m]++;
+    const P = transitPanel(C, st), ts = st.ts;
+    ctx.fillStyle = rgba(T.bg, st.dark ? 0.86 : 0.9); roundRect(ctx, P.x - 18 * S, P.y - 14 * S, P.w + 36 * S, P.h + 10 * S, 14 * S); ctx.fill();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const clockSize = 64 * S * ts, ct = clockText(Tclock);
+    ctx.font = font(st, 800, clockSize, st.head); ctx.fillStyle = T.ink; ctx.fillText(ct, P.x, P.y);
+    // Fixed position for the label (so it doesn't jitter as the clock's width changes), moved
+    // right only if this clock is wider.
+    const cw = Math.max(ctx.measureText(ct).width, ctx.measureText('12:00 pm').width);
+    const total = byMode.reduce((a, b) => a + b, 0);
+    ctx.font = font(st, 600, 24 * S * ts); ctx.fillStyle = T.muted;
+    const side = `${total.toLocaleString('en-US')} in service`;
+    ctx.fillText(side, P.x + cw + 20 * S, P.y + clockSize * 0.4);
+    if (peak) { ctx.font = font(st, 700, 18 * S * ts); spaced(ctx, 1.5 * S); ctx.fillStyle = st.accent; ctx.fillText('BUSIEST MOMENT', P.x + cw + 20 * S, P.y + clockSize * 0.4 - 24 * S * ts); spaced(ctx, 0); }
+    let yy = P.y + clockSize * 1.1, xx = P.x;
+    ctx.font = font(st, 600, 22 * S * ts);
+    modes.forEach((m, i) => {
+      const label = `${byMode[i].toLocaleString('en-US')} ${byMode[i] === 1 ? m.one : m.many}`;
+      const w = ctx.measureText(label).width + 24 * S;
+      if (xx > P.x && xx + w > P.x + P.w) { xx = P.x; yy += 32 * S * ts; }
+      ctx.fillStyle = colors[i]; ctx.beginPath(); ctx.arc(xx + 7 * S, yy + 12 * S * ts, 7 * S, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = T.ink; ctx.fillText(label, xx + 20 * S, yy); xx += w + 18 * S;
+    });
+    // The day's curve (all vehicles), filled up to now, with hour ticks.
+    const pts = (ds.series.find(x => x.id === 'all') || ds.series[0]).pts;
+    const sy = yy + 40 * S * ts, sh = Math.max(28 * S, P.y + P.h - sy - 26 * S), sw = P.w;
+    const vmax = Math.max(1, ...pts.map(p => p.v)), d0 = Date.parse(G.g.day + 'T00:00:00Z');
+    const secOf = p => (p.t - d0) / 1000;
+    const sx = sec => P.x + (sec - G.g.start) / (G.g.end - G.g.start) * sw, syv = v => sy + sh - v / vmax * sh;
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(sx(secOf(p)), syv(p.v)) : ctx.moveTo(sx(secOf(p)), syv(p.v))));
+    ctx.strokeStyle = rgba(T.muted, 0.6); ctx.lineWidth = 1.5 * S; ctx.stroke();
+    const upTo = pts.filter(p => secOf(p) <= Tclock);
+    if (upTo.length > 1) {
+      ctx.beginPath(); ctx.moveTo(sx(secOf(upTo[0])), sy + sh);
+      upTo.forEach(p => ctx.lineTo(sx(secOf(p)), syv(p.v))); ctx.lineTo(sx(secOf(upTo.at(-1))), sy + sh); ctx.closePath();
+      ctx.fillStyle = rgba(st.accent, 0.4); ctx.fill();
+    }
+    ctx.strokeStyle = T.grid; ctx.lineWidth = 1.5 * S; ctx.beginPath(); ctx.moveTo(P.x, sy + sh); ctx.lineTo(P.x + sw, sy + sh); ctx.stroke();
+    ctx.strokeStyle = T.ink; ctx.lineWidth = 2 * S; ctx.beginPath(); ctx.moveTo(sx(Tclock), sy - 4 * S); ctx.lineTo(sx(Tclock), sy + sh); ctx.stroke();
+    ctx.font = font(st, 500, 16 * S * ts); ctx.fillStyle = T.faint; ctx.textAlign = 'center';
+    for (const [h, lbl] of [[6, '6 am'], [12, 'noon'], [18, '6 pm'], [24, 'midnight']]) {
+      const x = sx(h * 3600); if (x < P.x + 20 * S || x > P.x + sw - 20 * S) continue;
+      ctx.fillRect(x - 0.75 * S, sy + sh, 1.5 * S, 5 * S); ctx.fillText(lbl, x, sy + sh + 7 * S);
+    }
+    ctx.textAlign = 'left';
   };
 })(window.PS);

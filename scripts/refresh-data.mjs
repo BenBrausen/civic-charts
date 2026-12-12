@@ -1676,6 +1676,7 @@ try { prevCat = JSON.parse(await fs.readFile(path.join(OUT, 'catalog.json'), 'ut
 const prevById = new Map(prevCat.map(c => [c.id, c]));
 // Latest headline value, for dataset cards.
 function latestOf(ds) {
+  if (ds.transit?.peak) return { t: ds.transit.day, v: ds.transit.peak.v, series: 'Peak vehicles in service' }; // a day's schedule: lead with the peak
   if (ds.kind === 'timeseries') {
     const s = ds.series.find(x => x.id === ds.defaultSeries?.[0]) || ds.series[0];
     const p = s?.points.at(-1);

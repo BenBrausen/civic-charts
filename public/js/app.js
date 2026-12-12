@@ -37,6 +37,7 @@
   function autoSubtitle(ds) {
     const [a, b] = timeBounds(ds) || [];
     if (ds.kind === 'events') return `${ds.unit.label} 2.5 and above, ${PS.fmtDate(a, 'daily')} to ${PS.fmtDate(b, 'daily')}`;
+    if (ds.transit) return `Every scheduled ${ds.transit.noun || 'trip'}, ${new Date(ds.transit.day + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}`;
     const range = ds.singleTime ? '' : yearOf(a) === yearOf(b) ? `, ${yearOf(a)}` : `, ${yearOf(o.rangeStart ?? a)}–${yearOf(o.rangeEnd ?? b)}`;
     return `${ds.unit.label}${range}`;
   }
@@ -371,6 +372,8 @@
   // "$40.56T · Nov 5, 2026", "$1.99T deficit · FY2026", "U.S.: 4.2% · Sep 2026"
   function latestText(c) {
     const L = c.latest, u = c.unit || {};
+    // Transit maps: the busiest moment of the weekday, not the last (after-midnight) count.
+    if (c.transit?.peak) return `${c.transit.peak.v.toLocaleString('en-US')} in service at the ${PS.transitClock?.(c.transit.peak.t) || ''} peak · ${PS.fmtDate(c.transit.day, 'daily')}`;
     if (L && Number.isFinite(L.v)) {
       const sw = u.signWords;
       const val = sw ? `${PS.fmt(Math.abs(L.v), u)}${sw.of || ''} ${L.v < 0 ? sw.neg : sw.pos}` : PS.fmt(L.v, u);
@@ -1454,10 +1457,12 @@
     }
     const ds = S.ds, v = S.analysis.view, u = ds.unit;
     let rows = [];
-    if (ds.kind === 'timeseries') rows = v.series[0].pts.slice(-15).reverse().map(p => [PS.fmtDate(p.t, ds.frequency), PS.fmt(p.v, u)]);
+    // Transit: vehicles in service on the hour through the day.
+    if (ds.transit) { const d0 = Date.parse(ds.transit.day + 'T00:00:00Z'); rows = ds.series[0].pts.filter(p => (p.t - d0) % 36e5 === 0).map(p => [PS.transitClock((p.t - d0) / 1000), PS.fmt(p.v, u)]); }
+    else if (ds.kind === 'timeseries') rows = v.series[0].pts.slice(-15).reverse().map(p => [PS.fmtDate(p.t, ds.frequency), PS.fmt(p.v, u)]);
     else if (ds.kind === 'panel') { const li = v.idx.at(-1); rows = ds.entities.filter(e => e.values[li] != null).sort((a, b) => b.values[li] - a.values[li]).map(e => [e.name, PS.fmt(e.values[li], u)]); }
     else rows = [...v.events].sort((a, b) => b.value - a.value).slice(0, 25).map(e => [e.label, 'M' + e.value.toFixed(1)]);
-    return `<table class="data-table"><tr><th>${ds.kind === 'timeseries' ? 'Date' : ds.kind === 'events' ? 'Location' : 'Name'}</th><th>${esc(u.label)}</th></tr>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
+    return `<table class="data-table"><tr><th>${ds.transit ? 'Time' : ds.kind === 'timeseries' ? 'Date' : ds.kind === 'events' ? 'Location' : 'Name'}</th><th>${esc(u.label)}</th></tr>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`;
   }
 
   // ---------- UI theme ----------
