@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-12",
+    "title": "Road traffic on transit maps",
+    "text": "Transit maps can now show how many vehicles use each freeway and major road on an average day, from the federal highway counts states report to FHWA. Turn it on under Advanced > Chart > Map layers."
+  },
+  {
+    "date": "2026-12-12",
     "title": "Transit map layers: pick which vehicles to show, and a streets or satellite base map",
     "text": "In Advanced > Chart, turn buses, rapid buses or trains on and off, hide route lines or place names, and switch the base map between drawn, streets and USGS satellite imagery. The counts, busiest moment and headline follow what you show."
   },
