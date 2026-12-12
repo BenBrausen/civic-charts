@@ -1,4 +1,10 @@
 [
+  {
+    "date": "2026-12-12",
+    "title": "Transit maps: watch every Twin Cities bus and train run through a weekday",
+    "text": "A new animated map plays a full weekday of scheduled Metro Transit service, from the 4 am start to the 4:45 pm peak of 467 vehicles, built from the agency's own schedule feed. Make it as a video for your feed or find it on the Minnesota page.",
+    "major": true
+  },
   { "date": "2026-12-07", "title": "Fixed: chart preview overlapping the tabs or leaving a gap when scrolling on iPhone" },
   {
     "date": "2026-11-30",
