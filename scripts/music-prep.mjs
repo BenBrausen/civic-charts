@@ -15,12 +15,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const IN = path.join(ROOT, 'music', 'incoming'), OUT = path.join(ROOT, 'music', 'clips');
 const CLIP = 40, WIN = 1; // clip length and analysis window, seconds
-// Group (from the file name) -> site music mood. The poster only knows build and chill.
-const GROUPS = {
-  calm: { mood: 'chill', poster: 'chill' }, pulse: { mood: 'energetic', poster: 'chill' }, build: { mood: 'build', poster: 'build' },
-  serious: { mood: 'serious', poster: 'chill' }, hopeful: { mood: 'hopeful', poster: 'chill' }, city: { mood: 'city', poster: 'chill' },
-  nature: { mood: 'nature', poster: 'chill' }, quirky: { mood: 'quirky', poster: 'chill' },
-};
+// Groups, from the file name. The poster files each clip under music/<group>/ and picks a group
+// by the post's topic (scripts/music.mjs in civic-charts-social).
+const GROUPS = new Set(['calm', 'pulse', 'build', 'serious', 'hopeful', 'city', 'nature', 'quirky']);
 const run = (cmd, args) => execFileSync(cmd, args, { maxBuffer: 64 << 20, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 const runErr = (cmd, args) => { const r = spawnSync(cmd, args, { maxBuffer: 64 << 20 }); return String(r.stderr || '') + String(r.stdout || ''); };
 
@@ -45,8 +42,8 @@ const files = (await fs.readdir(IN)).filter(f => /\.(mp3|wav|m4a|aac|ogg|flac)$/
 const lib = [];
 for (const f of files) {
   const id = f.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-  const group = id.split('-')[0], g = GROUPS[group];
-  if (!g) { console.warn(`skip ${f}: name should start with ${Object.keys(GROUPS).join(', ')}`); continue; }
+  const group = id.split('-')[0];
+  if (!GROUPS.has(group)) { console.warn(`skip ${f}: name should start with ${[...GROUPS].join(', ')}`); continue; }
   const src = path.join(IN, f);
   const dur = +run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', src]).trim();
   if (!(dur > 20)) { console.warn(`skip ${f}: only ${dur.toFixed(1)}s`); continue; }
@@ -60,9 +57,9 @@ for (const f of files) {
     `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,afade=t=in:st=0:d=0.05`,
     '-ar', '44100', '-ac', '2', '-c:a', 'libmp3lame', '-b:a', '128k', out]);
   const kb = Math.round((await fs.stat(out)).size / 1024);
-  lib.push({ id, group, mood: g.mood, file: `${id}.mp3`, dur: +len.toFixed(2) });
+  lib.push({ id, group, file: `${id}.mp3`, dur: +len.toFixed(2) });
   console.log(`ok   ${id}: ${dur.toFixed(0)}s track, clip from ${start}s (typical ${med.toFixed(0)} dB), ${len.toFixed(0)}s, ${kb} KB`);
-  if (posterDir) { const d = path.join(posterDir, g.poster); await fs.mkdir(d, { recursive: true }); await fs.copyFile(out, path.join(d, `${id}.mp3`)); }
+  if (posterDir) { const d = path.join(posterDir, group); await fs.mkdir(d, { recursive: true }); await fs.copyFile(out, path.join(d, `${id}.mp3`)); }
 }
 await fs.writeFile(path.join(OUT, 'library.json'), JSON.stringify({ tracks: lib }, null, 1) + '\n');
 console.log(`${lib.length} clips -> music/clips/library.json${posterDir ? ` (and ${posterDir})` : ''}`);
