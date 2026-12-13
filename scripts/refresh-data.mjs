@@ -1648,6 +1648,56 @@ builders['fair-market-rent'] = async () => {
     national: { name: 'United States (population-weighted)', values: natV } }, years.map(y => `${y}-09-30`), entities);
 };
 
+// ClinicalTrials.gov (NIH National Library of Medicine): studies with a site in each state that is
+// recruiting participants right now. The registry has no history of past recruiting status, so
+// this keeps one value per week from the day it started, carried forward from the previous snapshot.
+const CTG = 'https://clinicaltrials.gov/api/v2';
+async function ctgCount(locn) {
+  const u = `${CTG}/studies?${new URLSearchParams({ 'query.locn': locn, 'filter.overallStatus': 'RECRUITING', countTotal: 'true', pageSize: '1', fields: 'NCTId' })}`;
+  const j = await get(u); if (typeof j.totalCount !== 'number') throw new Error(`ClinicalTrials.gov: no count for ${locn}`);
+  return j.totalCount;
+}
+builders['clinical-trials'] = async () => {
+  const id = 'state-clinical-trials';
+  let prev = null; try { prev = JSON.parse(await fs.readFile(path.join(OUT, id + '.json'), 'utf8')); } catch { }
+  const ver = await get(`${CTG}/version`);
+  const day = String(ver.dataTimestamp || NOW).slice(0, 10);
+  // One point per week: a refresh later in the same week replaces that week's point (dated by the data day).
+  const monday = s => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+  const week = day;
+  // A study counts for a state when one of its sites there is itself recruiting (not just listed).
+  const site = place => `SEARCH[Location](${place} AND AREA[LocationStatus]RECRUITING)`;
+  const counts = new Map();
+  for (const [ab, , name] of STATES) counts.set(ab, await ctgCount(site(`AREA[LocationState]"${name}" AND AREA[LocationCountry]"United States"`)));
+  const us = await ctgCount(site('AREA[LocationCountry]"United States"'));
+  if ([...counts.values()].filter(v => v > 0).length < 45) throw new Error('ClinicalTrials.gov: too few states with counts');
+  const pop = await statePopulation();
+  const popOf = ab => pop[ab + 'POP'].at(-1)[1] * 1000, usPop = STATES.reduce((a, [ab]) => a + popOf(ab), 0);
+  const rate = (n, p) => round(n / p * 1e5, 1);
+  const times = [...new Set([...(prev?.times || []).filter(t => monday(t) !== monday(day)), week])].sort();
+  const keep = (vals, t) => { const i = prev?.times.indexOf(t) ?? -1; return i >= 0 ? vals?.[i] ?? null : null; };
+  const entities = STATES.map(([ab, fips, name]) => {
+    const pe = prev?.entities.find(e => e.id === fips);
+    return { id: fips, code: ab, name, values: times.map(t => (t === week ? rate(counts.get(ab), popOf(ab)) : keep(pe?.values, t))),
+      counts: times.map(t => (t === week ? counts.get(ab) : keep(pe?.counts, t))) };
+  });
+  // National rate on the same basis as the states (a study counts once per state it recruits in),
+  // so state-vs-U.S. comparisons are fair. The distinct-study total goes in the description.
+  const stateSum = [...counts.values()].reduce((a, b) => a + b, 0);
+  const natV = times.map(t => (t === week ? rate(stateSum, usPop) : keep(prev?.national?.values, t)));
+  const natC = times.map(t => (t === week ? stateSum : keep(prev?.national?.counts, t)));
+  return panel({ id, title: 'Clinical trials recruiting by state', category: 'Health', frequency: 'weekly', geo: 'us-states', isRate: true,
+    unit: { label: 'Studies recruiting per 100,000 residents', format: 'number', decimals: 1 },
+    description: `Clinical studies looking for participants right now with a recruiting site in each state, per 100,000 residents. Nationwide, ${us.toLocaleString('en-US')} studies are recruiting at U.S. sites.`,
+    source: { publisher: 'National Library of Medicine (NIH)', short: 'ClinicalTrials.gov', dataset: `ClinicalTrials.gov registry, data as of ${day}`, url: 'https://clinicaltrials.gov/', portal: 'the ClinicalTrials.gov API' },
+    howToRead: ['A study counts in a state when at least one of its sites there is recruiting. One study with sites in many states counts in each of them, and the U.S. figure adds up the states the same way.',
+      'Higher numbers mostly reflect large academic medical centers and research hospitals, which run many studies at once.'],
+    caveats: ['Counts studies, not open spots: a study may need only a few more people, or only people with a specific condition.',
+      'Status is reported by each study\'s sponsor and can lag reality by weeks.', 'Studies of every kind are included: drugs, devices, behavior and observational research.',
+      'Per-person rate computed by Civic Charts with Census population estimates. The registry keeps no history of past recruiting, so this series starts in December 2026.'],
+    national: { name: 'United States', values: natV, counts: natC } }, times, entities);
+};
+
 // ---------- run ----------
 await fs.mkdir(OUT, { recursive: true });
 const only = process.argv.slice(2);
