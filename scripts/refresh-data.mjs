@@ -1698,6 +1698,56 @@ builders['clinical-trials'] = async () => {
     national: { name: 'United States', values: natV, counts: natC } }, times, entities);
 };
 
+builders['trial-results'] = async () => {
+  // Trials that U.S. law (FDAAA 801) most likely covers: interventional, a U.S. site, FDA-regulated,
+  // phase 2+ for drugs or non-feasibility for devices. Results are due a year after primary completion,
+  // or up to three years when the sponsor certified a delay.
+  const adv = 'AREA[StudyType]INTERVENTIONAL AND AREA[LocationCountry]"United States" AND AREA[PrimaryCompletionDateType]ACTUAL'
+    + ` AND AREA[PrimaryCompletionDate]RANGE[2018-01-01,${Number(NOW.slice(0, 4)) - 1}-12-31]`
+    + ' AND ((AREA[IsFDARegulatedDrug]true AND AREA[Phase](PHASE2 OR PHASE3 OR PHASE4)) OR (AREA[IsFDARegulatedDevice]true AND NOT AREA[DesignPrimaryPurpose]DEVICE_FEASIBILITY))';
+  const fields = 'NCTId,LeadSponsorClass,PrimaryCompletionDate,ResultsFirstSubmitDate,DispFirstSubmitDate';
+  const studies = []; let tok = '', total = null;
+  do {
+    const q = { 'filter.advanced': adv, fields, pageSize: '1000', ...(tok ? { pageToken: tok } : { countTotal: 'true' }) };
+    const j = await get(`${CTG}/studies?${new URLSearchParams(q)}`);
+    if (total == null) total = j.totalCount; studies.push(...(j.studies || [])); tok = j.nextPageToken;
+  } while (tok && studies.length < 200000);
+  if (studies.length < 10000 || studies.length < total * 0.98) throw new Error(`ClinicalTrials.gov: got ${studies.length} of ${total} studies`);
+  const today = NOW.slice(0, 10);
+  const plus = (d, y) => `${Number(d.slice(0, 4)) + y}${(d + '-28').slice(4, 10)}`; // YYYY-MM or YYYY-MM-DD
+  const groups = { ALL: () => true, INDUSTRY: c => c === 'INDUSTRY', ACADEMIC: c => c === 'OTHER', GOV: c => ['NIH', 'FED', 'OTHER_GOV'].includes(c) };
+  const tally = {}; // year -> group -> {n, on, pending}
+  for (const s of studies) {
+    const st = s.protocolSection?.statusModule || {}, cls = s.protocolSection?.sponsorCollaboratorsModule?.leadSponsor?.class;
+    const pcd = st.primaryCompletionDateStruct?.date; if (!pcd) continue;
+    const due = plus(pcd, st.dispFirstSubmitDate ? 3 : 1), sub = st.resultsFirstSubmitDate, y = pcd.slice(0, 4);
+    for (const [g, test] of Object.entries(groups)) {
+      if (!test(cls)) continue;
+      const o = ((tally[y] ??= {})[g] ??= { n: 0, on: 0, pending: 0 });
+      if (!sub && due > today) o.pending++; else { o.n++; if (sub && sub <= due) o.on++; }
+    }
+  }
+  // Keep only years where nearly every deadline has passed, so late filers can't still flip the number.
+  const years = Object.keys(tally).sort().filter(y => tally[y].ALL.pending / (tally[y].ALL.n + tally[y].ALL.pending) < 0.02);
+  if (years.length < 4) throw new Error('ClinicalTrials.gov: too few complete years');
+  const last = years.at(-1), L = tally[last];
+  const names = { ALL: 'All sponsors', INDUSTRY: 'Drug and device companies', ACADEMIC: 'Universities, hospitals and nonprofits', GOV: 'Federal agencies (including NIH)' };
+  const series = Object.keys(groups).map(g => ({ id: g, name: names[g],
+    points: years.filter(y => tally[y][g]?.n >= 30).map(y => [`${y}-12-31`, round(100 * tally[y][g].on / tally[y][g].n, 1)]) }));
+  const pct = g => `${Math.round(100 * L[g].on / L[g].n)}%`;
+  return ts({ id: 'trial-results', title: 'Clinical trial results reported on time', category: 'Health', frequency: 'annual',
+    unit: { label: 'Share of trials posting results by the legal deadline', format: 'pct', decimals: 1 },
+    description: `Of the clinical trials U.S. law most likely requires to post results, the share that did so by the deadline, by the year each trial finished. For trials finished in ${last}: ${pct('ALL')} overall, ${pct('INDUSTRY')} of company-run trials and ${pct('ACADEMIC')} of university and hospital trials (${L.ALL.n.toLocaleString('en-US')} trials).`,
+    source: { publisher: 'National Library of Medicine (NIH)', short: 'ClinicalTrials.gov', dataset: `ClinicalTrials.gov registry, ${studies.length.toLocaleString('en-US')} trials, retrieved ${today}`, url: 'https://clinicaltrials.gov/', portal: 'the ClinicalTrials.gov API' },
+    howToRead: ['Each point is the group of trials that finished collecting their main results that year. On time means results were submitted within a year, or within three years when the sponsor filed for a delay.',
+      'Trials without results are not necessarily hiding bad news, but missing results leave doctors and patients with an incomplete picture.'],
+    caveats: ['The registry does not flag which trials the law covers, so Civic Charts approximates it: interventional, FDA-regulated, at least one U.S. site, phase 2 or later for drugs, not an early feasibility study for devices.',
+      'A delay filing extends the deadline whether or not FDA would accept the reason. Some trials can be exempted in ways the registry does not show.',
+      'The most recent years are left out until nearly all of their deadlines have passed. Trials finished in 2018 that were registered before 2017 may lack the FDA flags and be undercounted.',
+      'Grouped by lead sponsor. Submission date is used, not the later date results appear after review.'],
+    defaultSeries: ['ALL', 'INDUSTRY', 'ACADEMIC'] }, series);
+};
+
 // ---------- run ----------
 await fs.mkdir(OUT, { recursive: true });
 const only = process.argv.slice(2);
