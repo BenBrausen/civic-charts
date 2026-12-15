@@ -13,8 +13,9 @@ const SIZES = [
   ['reddit', 1920, 384, { x: 240, y: 0, w: 1440, h: 384 }, null, { textX: 0.03, size: 0.2, oneLine: true, capX: 0.9 }],
   // Reddit subreddit banner (10:3). Phones crop the sides, so text stays in the middle.
   ['reddit-sub', 1920, 576, { x: 240, y: 60, w: 1440, h: 456 }, null, { textX: 0.03, size: 0.2, oneLine: true, capX: 0.9 }],
-  // TikTok profile banner (2:1, limited rollout). Margins keep text clear of edge crops.
-  ['tiktok', 1080, 540, { x: 40, y: 50, w: 1000, h: 440 }, null, { textX: 0.04, size: 0.15, capX: 0.84 }],
+  // TikTok profile banner: no official spec. Upload 16:9; the app's crop keeps only a centered
+  // strip about 4.4:1 tall (measured from the crop screen), so everything sits in that band.
+  ['tiktok', 1920, 1080, { x: 80, y: 335, w: 1760, h: 410 }, null, { textX: 0.02, size: 0.19, oneLine: true, capX: 0.9 }],
 ];
 // Decorative skyline: smooth, clearly not data (no axes, no labels).
 function bars(n, seed) {
