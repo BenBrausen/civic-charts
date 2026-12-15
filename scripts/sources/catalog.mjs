@@ -159,6 +159,7 @@ export const DATASET_TAGS = {
   'state-population': { topic: 'people', source: 'census' },
   'state-clinical-trials': { topic: 'health', source: 'nlm' },
   'trial-results': { topic: 'health', source: 'nlm' },
+  'trials-by-condition': { topic: 'health', source: 'nlm' },
   'overdose-deaths': { topic: 'health', source: 'cdc' },
   'overdose-rate': { topic: 'health', source: 'cdc' },
   'earthquakes': { topic: 'environment', source: 'usgs' },

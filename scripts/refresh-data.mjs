@@ -1748,6 +1748,44 @@ builders['trial-results'] = async () => {
     defaultSeries: ['ALL', 'INDUSTRY', 'ACADEMIC'] }, series);
 };
 
+builders['trials-by-condition'] = async () => {
+  // New interventional trials with a U.S. site, by the year they started, grouped by MeSH disease branch.
+  // Starts in 2008: before federal registration rules (2005 journal policy, 2007 FDAAA) counts mostly track registration.
+  const groups = [
+    ['CANCER', 'Cancer', 'Neoplasms'], ['NERVES', 'Brain and nerves', 'Nervous System Diseases'],
+    ['MENTAL', 'Mental health', 'Mental Disorders'], ['HEART', 'Heart and blood vessels', 'Cardiovascular Diseases'],
+    ['IMMUNE', 'Immune system', 'Immune System Diseases'], ['METABOLIC', 'Diabetes, obesity and metabolism', 'Nutritional and Metabolic Diseases'],
+    ['LUNGS', 'Lungs and breathing', 'Respiratory Tract Diseases'], ['DIGESTIVE', 'Digestive system', 'Digestive System Diseases'],
+    ['INFECTIONS', 'Infections', 'Infections'], ['KIDNEY', 'Kidneys and urinary tract', 'Urologic Diseases'],
+    ['MUSCLE', 'Bones, joints and muscles', 'Musculoskeletal Diseases'], ['SUBSTANCE', 'Substance use', 'Substance-Related Disorders'],
+    ['ALL', 'All new trials', null]];
+  const last = Number(NOW.slice(0, 4)) - 1, years = Array.from({ length: last - 2008 + 1 }, (_, i) => 2008 + i);
+  const count = async (term, y) => {
+    const adv = `AREA[StudyType]INTERVENTIONAL AND AREA[LocationCountry]"United States" AND NOT AREA[OverallStatus]WITHDRAWN AND AREA[StartDate]RANGE[${y}-01-01,${y}-12-31]`
+      + (term ? ` AND (AREA[ConditionMeshTerm]"${term}" OR AREA[ConditionAncestorTerm]"${term}")` : '');
+    const j = await get(`${CTG}/studies?${new URLSearchParams({ 'filter.advanced': adv, countTotal: 'true', pageSize: '1', fields: 'NCTId' })}`);
+    if (typeof j.totalCount !== 'number') throw new Error(`ClinicalTrials.gov: no count for ${term} ${y}`);
+    return j.totalCount;
+  };
+  const jobs = groups.flatMap(([id, , term]) => years.map(y => ({ id, term, y }))), out = new Map();
+  for (let i = 0; i < jobs.length; i += 4) await Promise.all(jobs.slice(i, i + 4).map(async j => out.set(`${j.id} ${j.y}`, await count(j.term, j.y))));
+  const nouns = {"CANCER": "cancer", "NERVES": "brain and nerve conditions", "MENTAL": "mental health", "HEART": "heart and blood vessel disease", "IMMUNE": "immune conditions", "METABOLIC": "diabetes, obesity and metabolism", "LUNGS": "lung and breathing conditions", "DIGESTIVE": "digestive conditions", "INFECTIONS": "infections", "KIDNEY": "kidney and urinary conditions", "MUSCLE": "bone, joint and muscle conditions", "SUBSTANCE": "substance use", "ALL": "any condition"};
+  const series = groups.map(([id, name]) => ({ id, name, noun: nouns[id], points: years.map(y => [`${y}-12-31`, out.get(`${id} ${y}`)]) }));
+  const v = (id, y) => out.get(`${id} ${y}`), chg = id => Math.round(100 * (v(id, last) / v(id, 2008) - 1));
+  const sg = n => (n >= 0 ? `up ${n}%` : `down ${-n}%`);
+  if (v('ALL', last) < 3000) throw new Error('ClinicalTrials.gov: implausibly few new trials');
+  return ts({ id: 'trials-by-condition', title: 'New clinical trials by disease area', category: 'Health', frequency: 'annual',
+    unit: { label: 'New clinical trials started in the U.S.', format: 'number', decimals: 0 },
+    description: `New clinical trials with at least one U.S. site, by the year they started and the disease area studied. In ${last}, ${v('ALL', last).toLocaleString('en-US')} trials started. Since 2008, mental health trials are ${sg(chg('MENTAL'))} and cancer trials ${sg(chg('CANCER'))}.`,
+    source: { publisher: 'National Library of Medicine (NIH)', short: 'ClinicalTrials.gov', dataset: `ClinicalTrials.gov registry, retrieved ${NOW.slice(0, 10)}`, url: 'https://clinicaltrials.gov/', portal: 'the ClinicalTrials.gov API' },
+    howToRead: ['Disease areas come from the medical subject headings the registry assigns to each trial. A trial studying, say, depression in people with diabetes counts in both areas, so the areas add up to more than the total.',
+      'Counts are interventional trials (testing a drug, device, procedure or behavior change), not observational studies.'],
+    caveats: ['Trials registered after they start are added to past years later, so the latest year can rise a little over time.',
+      'Trials whose conditions have no medical subject heading (for example, studies of healthy volunteers) count only in the total.',
+      'Starts before 2008 are left out because they mostly reflect trials not yet being required to register.', 'Withdrawn trials (never enrolled anyone) are excluded.'],
+    defaultSeries: ['CANCER', 'NERVES', 'MENTAL', 'HEART'], seriesTitle: 'The number of new U.S. clinical trials for {s}', chartTitle: 'New U.S. clinical trials for {s}', itemLabel: 'Disease area' }, series);
+};
+
 // ---------- run ----------
 await fs.mkdir(OUT, { recursive: true });
 const only = process.argv.slice(2);
