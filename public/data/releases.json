@@ -1,5 +1,78 @@
 [
  {
+  "id": "state-population",
+  "title": "Population by state",
+  "released": "2026-12-17T21:59:45.710Z",
+  "lastObservation": "2026-01-01",
+  "previousObservation": "2025-01-01",
+  "latest": {
+   "t": "2026-01-01",
+   "v": 342294771,
+   "series": "United States (50 states + DC)"
+  },
+  "previous": {
+   "t": "2025-01-01",
+   "v": 341784857,
+   "series": "United States (50 states + DC)"
+  },
+  "unit": {
+   "label": "Resident population",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "people",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
+  "id": "mortgage-rate",
+  "title": "30-year mortgage rate",
+  "released": "2026-12-17T21:59:45.710Z",
+  "lastObservation": "2026-12-17",
+  "previousObservation": "2026-12-10",
+  "latest": {
+   "t": "2026-12-17",
+   "v": 7.15,
+   "series": "30-year fixed"
+  },
+  "previous": {
+   "t": "2026-12-10",
+   "v": 7.23,
+   "series": "30-year fixed"
+  },
+  "unit": {
+   "label": "Average rate",
+   "format": "pct",
+   "decimals": 2
+  },
+  "frequency": "weekly",
+  "topic": "housing",
+  "publisher": "Freddie Mac"
+ },
+ {
+  "id": "federal-debt-gdp",
+  "title": "U.S. national debt as a share of GDP",
+  "released": "2026-12-17T21:59:45.710Z",
+  "lastObservation": "2026-07-01",
+  "previousObservation": "2026-04-01",
+  "latest": {
+   "t": "2026-07-01",
+   "v": 121.52583
+  },
+  "previous": {
+   "t": "2026-04-01",
+   "v": 121.18773
+  },
+  "unit": {
+   "label": "Debt as % of GDP",
+   "format": "pct",
+   "decimals": 0
+  },
+  "frequency": "quarterly",
+  "topic": "government",
+  "publisher": "U.S. Office of Management and Budget"
+ },
+ {
   "id": "state-drought",
   "title": "Drought by state",
   "released": "2026-12-17T14:18:00.167Z",
