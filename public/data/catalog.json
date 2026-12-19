@@ -22,7 +22,7 @@
    "Postings on one website, not total U.S. job openings. The official measure is the BLS Job Openings and Labor Turnover Survey (JOLTS)."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-12-04",
   "buildHash": "kfxr6m",
   "latest": {
@@ -68,7 +68,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "nbtfys",
   "latest": null,
@@ -106,14 +106,21 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-01-01",
   "buildHash": "8wa2z3",
-  "latest": null,
+  "latest": {
+   "t": "2025-01-01",
+   "v": 87460,
+   "series": "United States"
+  },
   "byState": {
    "10": 99800,
    "11": 107600,
    "12": 77920,
+   "13": 82100,
+   "15": 105100,
+   "16": 87840,
    "17": 93270,
    "18": 76180,
    "19": 81890,
@@ -121,34 +128,33 @@
    "21": 73750,
    "22": 60670,
    "23": 95150,
-   "24": 116300,
-   "25": 118500,
    "26": 76800,
+   "27": 95160,
    "28": 57840,
    "29": 84700,
    "30": 86770,
    "31": 100600,
-   "32": 88880,
    "33": 112100,
    "34": 111400,
-   "35": 67620,
-   "36": 86900,
    "37": 80250,
    "38": 85060,
    "39": 85150,
    "40": 75390,
+   "41": 92740,
+   "42": 85880,
    "44": 96880,
    "45": 82320,
    "46": 82460,
-   "47": 75250,
-   "49": 102900,
+   "48": 85060,
    "50": 95290,
    "51": 100000,
+   "53": 112600,
    "54": 61770,
    "55": 88020,
    "56": 81030,
    "01": 68410,
    "02": 102500,
+   "04": 86570,
    "05": 68060,
    "06": 100800,
    "08": 102500,
@@ -189,7 +195,7 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-01-01",
   "buildHash": "4635bm",
   "latest": {
@@ -198,9 +204,8 @@
    "series": "United States"
   },
   "byState": {
-   "10": 15,
    "11": 18.4,
-   "12": 14,
+   "15": 16,
    "17": 15,
    "18": 7.25,
    "19": 7.25,
@@ -212,26 +217,23 @@
    "26": 13.73,
    "27": 11.41,
    "29": 15,
+   "30": 10.853,
    "31": 15,
    "32": 12,
+   "33": 7.25,
    "34": 15.92,
    "35": 12,
-   "36": 17,
-   "39": 11,
-   "40": 7.25,
-   "41": 16.8,
-   "42": 7.25,
+   "44": 16,
    "46": 11.85,
    "48": 7.25,
-   "50": 14.42,
+   "49": 7.25,
    "51": 12.77,
    "53": 17.13,
    "54": 8.75,
-   "55": 7.25,
+   "02": 14,
    "04": 15.15,
    "05": 11,
-   "06": 16.9,
-   "09": 16.94
+   "08": 15.16
   },
   "released": null,
   "hasNational": true,
@@ -360,7 +362,7 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-01-01",
   "buildHash": "egtpn",
   "latest": {
@@ -377,10 +379,15 @@
    "16": 64200,
    "17": 78987,
    "18": 66455,
+   "19": 67321,
+   "20": 69149,
    "21": 60835,
    "22": 64103,
+   "23": 71742,
+   "24": 82387,
    "25": 98700,
    "26": 67245,
+   "27": 78197,
    "28": 54433,
    "29": 69836,
    "30": 72066,
@@ -395,9 +402,12 @@
    "39": 67584,
    "40": 66055,
    "41": 73283,
+   "42": 75370,
+   "44": 75233,
    "45": 63435,
    "46": 78999,
    "47": 69274,
+   "48": 73156,
    "49": 70323,
    "50": 75723,
    "51": 80903,
@@ -453,7 +463,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "nbtfys",
   "latest": null,
@@ -490,7 +500,7 @@
    "The survey changed from phone to online interviews in 2024, which may affect comparisons with earlier years."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1oh4dc1",
   "latest": {
@@ -534,7 +544,7 @@
   ],
   "zeroLine": true,
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "14zorey",
   "latest": {
@@ -582,7 +592,7 @@
    "UNRATE"
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1cigjvy",
   "latest": {
@@ -628,14 +638,10 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "17unu8n",
-  "latest": {
-   "t": "2026-11-01",
-   "v": 4,
-   "series": "United States"
-  },
+  "latest": null,
   "byState": {
    "10": 4.6,
    "11": 5.2,
@@ -652,21 +658,21 @@
    "23": 3.3,
    "24": 3.7,
    "25": 4.1,
+   "26": 4.9,
    "27": 4.7,
    "28": 3.5,
    "29": 3.6,
    "30": 3,
    "31": 2.8,
    "32": 4.6,
-   "33": 2.3,
-   "39": 3.4,
+   "34": 4.1,
+   "35": 4.7,
+   "36": 4.1,
+   "37": 3.4,
+   "38": 2.3,
    "40": 4,
    "41": 4.7,
-   "42": 3.4,
    "44": 3.4,
-   "45": 3.9,
-   "46": 2,
-   "47": 3.5,
    "48": 4.3,
    "49": 3.4,
    "50": 2.6,
@@ -946,7 +952,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "177tfir",
   "latest": null,
@@ -989,7 +995,7 @@
   "geo": "us-counties",
   "description": "Share of each county's land area in moderate drought or worse, weekly over the last two years.",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-12-15",
   "buildHash": "1jvo0i3",
   "latest": {
@@ -1034,7 +1040,7 @@
   "geo": "us-states",
   "description": "Share of each state's land area in moderate drought or worse, each week since 2000.",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-12-15",
   "buildHash": "1jvo0i3",
   "latest": {
@@ -1127,8 +1133,8 @@
   "caveats": [
    "Small quakes are detected far more often near dense sensor networks (like the U.S.), so the map over-represents those regions at low magnitudes."
   ],
-  "retrieved": "2026-12-19T16:58:28.463Z",
-  "lastObservation": "2026-12-19T16:23:17.540Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
+  "lastObservation": "2026-12-19T20:53:19.061Z",
   "buildHash": "cgsd9y",
   "latest": null,
   "released": null,
@@ -1136,8 +1142,8 @@
   "topic": "environment",
   "sourceId": "usgs",
   "tier": "federal",
-  "nEvents": 2441,
-  "firstObservation": "2026-11-19T18:09:46.753Z"
+  "nEvents": 2443,
+  "firstObservation": "2026-11-19T21:42:40.773Z"
  },
  {
   "id": "county-disasters",
@@ -1166,7 +1172,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "ufd86n",
   "latest": null,
@@ -1208,7 +1214,7 @@
    "ANNUAL"
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T11:56:06.380Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "m9nhzt",
   "latest": {
@@ -1258,7 +1264,7 @@
   "isRate": true,
   "lens": "Heat wave",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1304,7 +1310,7 @@
    "Alaska and Hawaii records start after 1901, so they have no 1901–2000 baseline and show as no data. Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1bbyz3w",
   "latest": {
@@ -1354,7 +1360,7 @@
    "Alaska and Hawaii records start after 1901, so they have no 1901–2000 baseline and show as no data. D.C. is not reported separately. The national line covers the 48 contiguous states."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1bbyz3w",
   "latest": {
@@ -1455,7 +1461,7 @@
   "isRate": true,
   "lens": "Hurricane",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1502,7 +1508,7 @@
   "isRate": true,
   "lens": "Inland flooding",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1541,7 +1547,7 @@
    "ALL"
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "ufd86n",
   "latest": {
@@ -1599,7 +1605,7 @@
   "isRate": true,
   "lens": "All hazards",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1646,7 +1652,7 @@
   "isRate": true,
   "lens": "Wildfire",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1692,22 +1698,21 @@
    "Per-resident figures computed by Civic Charts with Census population estimates."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-09-30",
   "buildHash": "j6lll4",
   "latest": {
    "t": "2026-09-30",
-   "v": 1863,
+   "v": 2489,
    "series": "United States"
   },
   "byState": {
    "10": 329,
    "11": 50292,
    "12": 1597,
+   "13": 979,
    "15": 3000,
-   "16": 2103,
    "17": 1210,
-   "18": 785,
    "19": 809,
    "20": 1331,
    "21": 2266,
@@ -1716,28 +1721,33 @@
    "24": 6559,
    "25": 3242,
    "26": 758,
-   "27": 479,
+   "28": 2486,
    "29": 2406,
    "30": 1237,
    "31": 693,
+   "32": 1175,
    "33": 1966,
    "34": 1122,
+   "35": 7609,
    "36": 666,
    "37": 640,
    "38": 1081,
+   "39": 803,
    "41": 660,
+   "42": 2231,
    "44": 1042,
-   "46": 1169,
+   "45": 1936,
    "47": 1748,
+   "48": 3422,
    "49": 2168,
    "50": 850,
+   "51": 15195,
    "53": 2537,
+   "54": 1054,
    "55": 729,
    "56": 1555,
-   "02": 6846,
-   "04": 4663,
-   "05": 453,
-   "08": 2720
+   "01": 3726,
+   "02": 6846
   },
   "released": null,
   "hasNational": true,
@@ -1781,22 +1791,21 @@
    "Per-resident figures computed by Civic Charts with Census population estimates."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-09-30",
   "buildHash": "j6lll4",
   "latest": {
    "t": "2025-09-30",
-   "v": 3678,
+   "v": 3426,
    "series": "United States"
   },
   "byState": {
    "10": 3906,
    "11": 19916,
    "12": 2106,
+   "13": 2464,
    "15": 4832,
-   "16": 2888,
    "17": 3172,
-   "18": 3403,
    "19": 3639,
    "20": 2572,
    "21": 5077,
@@ -1805,28 +1814,33 @@
    "24": 4426,
    "25": 4185,
    "26": 3390,
-   "27": 3680,
+   "28": 3568,
    "29": 3236,
    "30": 5035,
    "31": 3536,
+   "32": 3018,
    "33": 2576,
    "34": 3014,
+   "35": 5960,
    "36": 5602,
    "37": 3962,
    "38": 4907,
+   "39": 3570,
    "41": 4752,
+   "42": 3690,
    "44": 4893,
-   "46": 3566,
+   "45": 2752,
    "47": 2789,
+   "48": 2112,
    "49": 2236,
    "50": 5144,
+   "51": 3180,
    "53": 3079,
+   "54": 4691,
    "55": 2732,
    "56": 3458,
-   "02": 11295,
-   "04": 3376,
-   "05": 4010,
-   "08": 3084
+   "01": 2824,
+   "02": 11295
   },
   "released": "2026-11-13T02:56:59.440Z",
   "hasNational": true,
@@ -1874,14 +1888,10 @@
    "negWord": "surplus"
   },
   "kind": "timeseries",
-  "retrieved": "2026-12-19T11:56:06.380Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-09-30",
   "buildHash": "lomc29",
-  "latest": {
-   "t": "2025-09-30",
-   "v": 22.71445,
-   "series": "Spending (outlays)"
-  },
+  "latest": null,
   "released": null,
   "hasNational": false,
   "topic": "government",
@@ -1891,8 +1901,7 @@
   "seriesNames": [
    "Spending (outlays)",
    "Revenue (receipts)"
-  ],
-  "firstObservation": "1929-09-30"
+  ]
  },
  {
   "id": "federal-interest",
@@ -1925,7 +1934,7 @@
    "In dollars of each year; the share-of-GDP view adjusts for the size of the economy."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T05:01:36.731Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-07-01",
   "buildHash": "lomc29",
   "latest": {
@@ -1970,7 +1979,7 @@
    "Updated once a year, after the fiscal year closes."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T05:01:36.731Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-09-30",
   "buildHash": "lomc29",
   "latest": {
@@ -2024,7 +2033,7 @@
   ],
   "defaultChart": "columns",
   "kind": "timeseries",
-  "retrieved": "2026-12-19T11:56:06.380Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-09-30",
   "buildHash": "lomc29",
   "latest": {
@@ -2079,7 +2088,7 @@
   ],
   "defaultChart": "columns",
   "kind": "timeseries",
-  "retrieved": "2026-12-19T05:01:36.731Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-09-30",
   "buildHash": "lomc29",
   "latest": {
@@ -2177,7 +2186,7 @@
    "A growing economy and inflation make nominal debt rise almost every year. Debt as a share of GDP is the measure economists use to judge whether it is getting harder to carry."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-12-17",
   "buildHash": "15q182",
   "latest": {
@@ -2222,7 +2231,7 @@
    "GDP collapsed briefly in 2020, which spiked the ratio even before new borrowing showed up."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-07-01",
   "buildHash": "15q182",
   "latest": {
@@ -2266,7 +2275,7 @@
    "Inflation adjustment computed by Civic Charts with CPI-U."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-30",
   "buildHash": "15q182",
   "latest": {
@@ -2308,7 +2317,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2347,7 +2356,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2393,7 +2402,7 @@
    "ACADEMIC"
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2023-12-31",
   "buildHash": "f8bmzo",
   "latest": {
@@ -2542,7 +2551,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2581,7 +2590,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2812,7 +2821,7 @@
    "I"
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1nbyyc8",
   "latest": {
@@ -2860,7 +2869,7 @@
    "I"
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1nbyyc8",
   "latest": {
@@ -2919,7 +2928,7 @@
   "chartTitle": "New U.S. clinical trials for {s}",
   "itemLabel": "Disease area",
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1m3namm",
   "latest": {
@@ -2977,7 +2986,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -3066,7 +3075,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2027-09-30",
   "buildHash": "1ae8zqm",
   "latest": {
@@ -3107,7 +3116,7 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-07-01",
   "buildHash": "usu383",
   "latest": {
@@ -3122,7 +3131,6 @@
    "13": 665.67,
    "15": 940.81,
    "16": 871.65,
-   "17": 575.01,
    "18": 545.05,
    "19": 475.38,
    "20": 494.87,
@@ -3132,13 +3140,10 @@
    "24": 722.5,
    "25": 1329.78,
    "26": 589.22,
-   "27": 616.79,
    "28": 439.67,
    "29": 581.6,
    "30": 827.36,
    "31": 558.18,
-   "32": 573.78,
-   "33": 908.51,
    "34": 977.49,
    "35": 566.24,
    "36": 1202.44,
@@ -3210,7 +3215,7 @@
    "county-price-to-income"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3254,7 +3259,7 @@
    "Uses income for all households (renters and owners), so it shows how a typical local household would fare buying the typical local home. Ratio computed by Civic Charts."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3356,7 +3361,7 @@
    "county-price-to-income"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3401,7 +3406,7 @@
    "Not adjusted for inflation, and the mix of homes being built changes over time (bigger homes push the median up)."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T05:01:36.731Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-07-01",
   "buildHash": "1t3bxa5",
   "latest": {
@@ -3445,7 +3450,7 @@
    "Inflation adjustment computed by Civic Charts using CPI-U."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T05:01:36.731Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-07-01",
   "buildHash": "1t3bxa5",
   "latest": {
@@ -3493,7 +3498,7 @@
    "county-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3540,7 +3545,7 @@
    "state-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3836,7 +3841,7 @@
    "county-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3883,7 +3888,7 @@
    "state-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3976,7 +3981,7 @@
    "Not adjusted for inflation."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-30",
   "buildHash": "1ybjrpp",
   "latest": null,
@@ -4075,7 +4080,7 @@
   ],
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "1x4ugtu",
   "latest": null,
@@ -4122,7 +4127,7 @@
   ],
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "1x4ugtu",
   "latest": null,
@@ -4164,7 +4169,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "sxbl6u",
   "latest": null,
@@ -4209,7 +4214,7 @@
   "isCount": true,
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "1vg9aln",
   "latest": null,
@@ -4330,7 +4335,7 @@
   "zeroLine": true,
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "1vg9aln",
   "latest": null,
@@ -4372,7 +4377,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "sxbl6u",
   "latest": null,
@@ -4417,7 +4422,7 @@
   "zeroLine": true,
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-07-01",
   "buildHash": "1vg9aln",
   "latest": null,
@@ -4477,7 +4482,7 @@
    "negPhrase": "prices outpaced pay by {v}"
   },
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "m8b07s",
   "latest": {
@@ -4531,7 +4536,7 @@
   ],
   "releaseLagDays": 75,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-09-01",
   "buildHash": "jjg00s",
   "latest": {
@@ -4635,7 +4640,7 @@
   ],
   "releaseLagDays": 75,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-09-01",
   "buildHash": "jjg00s",
   "latest": {
@@ -4739,7 +4744,7 @@
   "itemLabel": "Category",
   "zeroLine": true,
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "12xcrs7",
   "latest": {
@@ -4799,7 +4804,7 @@
    "Covers private-sector employees and is an average, not the typical (median) worker."
   ],
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "m8b07s",
   "latest": {
@@ -4846,7 +4851,7 @@
   "chartTitle": "U.S. price of {s}",
   "itemLabel": "Item",
   "kind": "timeseries",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1fz50tg",
   "latest": {
@@ -4905,7 +4910,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "zb9lvd",
   "latest": {
@@ -5008,7 +5013,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "zb9lvd",
   "latest": {
@@ -5111,7 +5116,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "zb9lvd",
   "latest": {
@@ -5213,7 +5218,7 @@
    "county-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5261,7 +5266,7 @@
    "state-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5363,7 +5368,7 @@
    "county-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5411,7 +5416,7 @@
    "state-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5623,7 +5628,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "2x38mb",
   "latest": null,
@@ -5660,7 +5665,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "1xuk97z",
   "latest": null,
@@ -5697,7 +5702,7 @@
    "GDP measures the size of an economy, not how well off its people are; divide by population for that."
   ],
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1i91dg9",
   "latest": null,
@@ -5734,7 +5739,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2026-12-19T16:58:28.463Z",
+  "retrieved": "2026-12-19T21:12:41.964Z",
   "lastObservation": "2024-12-31",
   "buildHash": "t6zmsr",
   "latest": null,
