@@ -1,5 +1,28 @@
 [
  {
+  "id": "gas-price",
+  "title": "U.S. gas price",
+  "released": "2026-12-22T17:16:02.295Z",
+  "lastObservation": "2026-12-21",
+  "previousObservation": "2026-12-14",
+  "latest": {
+   "t": "2026-12-21",
+   "v": 3.324
+  },
+  "previous": {
+   "t": "2026-12-14",
+   "v": 3.393
+  },
+  "unit": {
+   "label": "Dollars per gallon",
+   "format": "usd",
+   "decimals": 2
+  },
+  "frequency": "weekly",
+  "topic": "prices",
+  "publisher": "U.S. Energy Information Administration"
+ },
+ {
   "id": "state-clinical-trials",
   "title": "Clinical trials recruiting by state",
   "released": "2026-12-22T13:54:00.314Z",
