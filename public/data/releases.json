@@ -1,5 +1,56 @@
 [
  {
+  "id": "state-electricity",
+  "title": "Home electricity prices by state",
+  "released": "2026-12-22T22:59:43.669Z",
+  "lastObservation": "2026-10-01",
+  "previousObservation": "2026-09-01",
+  "latest": {
+   "t": "2026-10-01",
+   "v": 18.1,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2026-09-01",
+   "v": 18.05,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Residential price, cents per kWh (12-month average)",
+   "format": "number",
+   "decimals": 1,
+   "suffix": "¢"
+  },
+  "frequency": "monthly",
+  "topic": "prices",
+  "publisher": "U.S. Energy Information Administration"
+ },
+ {
+  "id": "state-electricity-change",
+  "title": "How much home electricity prices rose by state",
+  "released": "2026-12-22T22:59:43.669Z",
+  "lastObservation": "2026-10-01",
+  "previousObservation": "2026-09-01",
+  "latest": {
+   "t": "2026-10-01",
+   "v": 4.3,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2026-09-01",
+   "v": 4.3,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Change in residential price from a year earlier (12-month average)",
+   "format": "pct",
+   "decimals": 1
+  },
+  "frequency": "monthly",
+  "topic": "prices",
+  "publisher": "U.S. Energy Information Administration"
+ },
+ {
   "id": "gas-price",
   "title": "U.S. gas price",
   "released": "2026-12-22T17:16:02.295Z",
