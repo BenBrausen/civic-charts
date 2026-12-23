@@ -164,6 +164,7 @@ export const DATASET_TAGS = {
   'overdose-rate': { topic: 'health', source: 'cdc' },
   'earthquakes': { topic: 'environment', source: 'usgs' },
   'world-gdp': { topic: 'world', source: 'worldbank' },
+  'world-gdp-pc': { topic: 'world', source: 'worldbank' },
   'life-expectancy': { topic: 'world', source: 'worldbank' },
   'state-income': { topic: 'economy', source: 'census' },
   'state-income-pc': { topic: 'economy', source: 'bea' },

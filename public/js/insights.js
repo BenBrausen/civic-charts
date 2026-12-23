@@ -3,7 +3,7 @@
 // takeaway, captions and voiceover can always be traced back to a number.
 (function (PS) {
   const DAY = 864e5;
-  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const lc = s => (/^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); // keep acronyms: GDP, CO₂
   const short = ds => ds.shortTitle || ds.title.replace(/^U\.S\. /, 'The U.S. ').replace(/, adjusted for inflation$/, ' (inflation-adjusted)');
   const yr = t => new Date(t).getUTCFullYear();
 
@@ -332,8 +332,8 @@
       const alt = ds.reframes.filter(x => x !== ds.id);
       add('warn', 'Not adjusted for inflation', 'Dollar amounts from different years are not directly comparable. Consider another lens of the same data.', { type: 'dataset', ids: alt });
     }
-    if (ds.isCount && ds.geo && ['choropleth', 'bars', 'barrace'].includes(o.chart)) {
-      add('warn', 'Totals mostly reflect population', 'Big states rank high almost automatically. A per-person rate shows where the problem is actually worse.', { type: 'dataset', ids: (ds.reframes || []).filter(x => x !== ds.id) });
+    if (ds.isCount && !ds.countOk && ds.geo && ['choropleth', 'bars', 'barrace'].includes(o.chart)) {
+      add('warn', 'Totals mostly reflect population', 'Big places rank high almost automatically. A per-person rate shows where it is actually higher.', { type: 'dataset', ids: ds.perCapita ? [ds.perCapita] : (ds.reframes || []).filter(x => x !== ds.id) });
     }
 
     // Cherry-pick guard

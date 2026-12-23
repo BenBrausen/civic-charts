@@ -383,7 +383,7 @@ builders['overdose-deaths'] = async () => {
     counts.push({ id: fips, code: ab, name, values: cv });
     rates.push({ id: fips, code: ab, name, values: years.map((y, i) => cv[i] == null ? null : round(cv[i] / (pm.get(y) ?? lastPop) * 1e5, 1)) });
   }
-  const base = { category: 'Health', frequency: 'annual', geo: 'us-states', reframes: ['overdose-deaths', 'overdose-rate'],
+  const base = { category: 'Health', frequency: 'annual', geo: 'us-states', reframes: ['overdose-rate', 'overdose-deaths'],
     source: { publisher: 'CDC National Center for Health Statistics', dataset: 'VSRR Provisional Drug Overdose Death Counts', url: 'https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm' },
     howToRead: ['Each year is the 12 months ending in December, by the state where the death occurred.'] };
   return [
@@ -391,9 +391,9 @@ builders['overdose-deaths'] = async () => {
       unit: { label: 'Overdose deaths (12 months)', format: 'number', decimals: 0 },
       description: 'Reported drug overdose deaths in each state for the 12 months ending in December.',
       caveats: ['Totals mostly track population size. Compare states using the per-100,000 rate instead.', 'Recent months are provisional and are usually revised upward.'],
-      isCount: true }, times, counts),
+      isCount: true, perCapita: 'overdose-rate' }, times, counts),
     panel({ ...base, id: 'overdose-rate', title: 'Drug overdose death rate by state', lens: 'Per 100,000 people',
-      unit: { label: 'Deaths per 100,000 residents', format: 'number', decimals: 1 },
+      unit: { label: 'Overdose deaths per 100,000 residents', format: 'number', decimals: 1 },
       description: 'Reported drug overdose deaths per 100,000 residents, 12 months ending in December.',
       caveats: ['Rate computed by Civic Charts using Census population estimates. It is not age-adjusted, unlike CDC\'s official rates.', 'Recent months are provisional and are usually revised upward.'],
       isRate: true }, times, rates),
@@ -441,12 +441,20 @@ async function worldBank(indicator, from = 1960) {
 
 builders['world-gdp'] = async () => {
   const { times, entities } = await worldBank('NY.GDP.MKTP.CD');
-  return panel({ id: 'world-gdp', title: 'GDP by country', category: 'World', frequency: 'annual', geo: 'world',
+  const pc = await worldBank('NY.GDP.PCAP.CD');
+  return [panel({ id: 'world-gdp-pc', title: 'GDP per person by country', category: 'World', frequency: 'annual', geo: 'world',
+    reframes: ['world-gdp-pc', 'world-gdp'], lens: 'Per person', isRate: true,
+    unit: { label: 'GDP per person (current US$)', format: 'usd', decimals: 0 },
+    description: 'Value of goods and services produced in each country divided by its population, converted to U.S. dollars at market exchange rates.',
+    source: { publisher: 'World Bank', dataset: 'World Development Indicators (NY.GDP.PCAP.CD)', url: 'https://data.worldbank.org/indicator/NY.GDP.PCAP.CD' },
+    howToRead: ['Dividing by population shows output per person, so small rich countries rank above large ones.', 'Values are in each year\'s dollars, so everyone grows over time partly because of inflation.'],
+    caveats: ['Market exchange rates understate incomes where everyday goods are cheap. Purchasing-power comparisons narrow the gaps.', 'An average, not what a typical person earns: a few very high incomes or oil wealth can lift it a lot.'] }, pc.times, pc.entities),
+  panel({ id: 'world-gdp', title: 'GDP by country', category: 'World', frequency: 'annual', geo: 'world', reframes: ['world-gdp-pc', 'world-gdp'], lens: 'Total economy', isCount: true, perCapita: 'world-gdp-pc',
     unit: { label: 'Gross domestic product (current US$)', format: 'usdB', decimals: 0 },
     description: 'Total value of goods and services produced in each country, converted to U.S. dollars at market exchange rates.',
     source: { publisher: 'World Bank', dataset: 'World Development Indicators (NY.GDP.MKTP.CD)', url: 'https://data.worldbank.org/indicator/NY.GDP.MKTP.CD' },
     howToRead: ['Values are in each year\'s dollars, so everyone grows over time partly because of inflation.'],
-    caveats: ['Market exchange rates understate economies where everyday goods are cheap (China, India). Purchasing-power comparisons tell a different story.', 'GDP measures the size of an economy, not how well off its people are; divide by population for that.'] }, times, entities);
+    caveats: ['Market exchange rates understate economies where everyday goods are cheap (China, India). Purchasing-power comparisons tell a different story.', 'GDP measures the size of an economy, not how well off its people are; divide by population for that.'] }, times, entities)];
 };
 
 builders['life-expectancy'] = async () => {
@@ -639,7 +647,7 @@ builders['county-population'] = async () => {
       unit: { label: 'Resident population (July 1)', format: 'number', decimals: 0 },
       description: 'Estimated number of people living in each county on July 1 of each year.',
       howToRead: ['Annual estimates built from births, deaths and migration, restarted from each census count (2000, 2010, 2020).'],
-      caveats: [COUNTY_CAVEAT, 'Estimates are rebased after each census, so a small jump at 2010 or 2020 can reflect the new census count rather than people moving.', 'Counties that were created or merged since 2000 start in the year they appear.'], isCount: true },
+      caveats: [COUNTY_CAVEAT, 'Estimates are rebased after each census, so a small jump at 2010 or 2020 can reflect the new census count rather than people moving.', 'Counties that were created or merged since 2000 start in the year they appear.'], isCount: true, countOk: true },
       recs, years, (r, y) => (r[`POPESTIMATE${y}`] === '' || r[`POPESTIMATE${y}`] == null ? NaN : +r[`POPESTIMATE${y}`])),
     countyPanel({ ...base, id: 'county-growth', title: 'Population growth by county since 2020', lens: 'Growth since 2020',
       unit: { label: 'Population change since April 2020', format: 'pct', decimals: 1 },
@@ -966,7 +974,7 @@ builders['state-permits'] = async () => {
       description: 'New housing units authorized by building permits each year, per 1,000 residents.', isRate: true,
       national: { name: 'United States', values: usUnits.map((u, i) => round(u / usPop[i] * 1000, 2)) } }, times, rate),
     panel({ ...base, id: 'state-permits-total', title: 'New homes permitted by state', lens: 'Total units', unit: { label: 'Housing units permitted', format: 'number', decimals: 0 },
-      description: 'New housing units authorized by building permits each year.', isCount: true }, times, units),
+      description: 'New housing units authorized by building permits each year.', isCount: true, perCapita: 'state-permits' }, times, units),
   ];
 };
 
@@ -1855,6 +1863,10 @@ for (const f of (await fs.readdir(OUT)).filter(f => f.endsWith('.json') && f !==
   // State maps carry every state's latest value, so picking a state can show its number and rank
   // in the dataset lists without loading each dataset.
   const byState = meta.geo === 'us-states' && entities && times?.length ? Object.fromEntries(entities.filter(e => e.values?.[times.length - 1] != null).map(e => [e.id, e.values[times.length - 1]])) : undefined;
+  // Totals on a map mostly track population. Every count map should point at a per-person version
+  // (perCapita) unless the count is the point (population itself: countOk).
+  if (meta.isCount && meta.geo && !meta.perCapita && !meta.countOk) console.warn(`WARN ${meta.id}: count map with no per-person version (add perCapita or countOk)`);
+  if (meta.perCapita && !(await fs.access(path.join(OUT, meta.perCapita + '.json')).then(() => true, () => false))) console.warn(`WARN ${meta.id}: perCapita ${meta.perCapita} is missing`);
   catalog.push({ ...meta, latest: latestOf(ds), byState, released, hasNational: !!national, topic: tag.topic || 'economy', sourceId: tag.source || null, tier: tag.tier || src?.tier || 'federal', nSeries: series?.length, seriesNames: series?.length > 1 ? series.map(x => x.name) : undefined, nEntities: entities?.length, nEvents: events?.length,
     firstObservation: times?.[0] ?? series?.[0]?.points?.[0]?.[0] ?? events?.[0]?.t });
 }
