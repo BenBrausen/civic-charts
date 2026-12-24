@@ -1,5 +1,30 @@
 [
  {
+  "id": "mortgage-rate",
+  "title": "30-year mortgage rate",
+  "released": "2026-12-24T22:48:04.819Z",
+  "lastObservation": "2026-12-24",
+  "previousObservation": "2026-12-17",
+  "latest": {
+   "t": "2026-12-24",
+   "v": 7.21,
+   "series": "30-year fixed"
+  },
+  "previous": {
+   "t": "2026-12-17",
+   "v": 7.15,
+   "series": "30-year fixed"
+  },
+  "unit": {
+   "label": "Average rate",
+   "format": "pct",
+   "decimals": 2
+  },
+  "frequency": "weekly",
+  "topic": "housing",
+  "publisher": "Freddie Mac"
+ },
+ {
   "id": "state-drought",
   "title": "Drought by state",
   "released": "2026-12-24T13:44:31.719Z",
