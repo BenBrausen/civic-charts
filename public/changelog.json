@@ -1,4 +1,5 @@
 [
+  { "date": "2026-12-23", "title": "Maps lead with per-person rates", "text": "Overdose deaths, housing permits and world GDP now open on per-person numbers, so big states and countries no longer top the list just for being big. Totals are still one tap away, and a new GDP per person map is added." },
   { "date": "2026-12-15", "title": "New: clinical trials by disease area", "text": "See how many new clinical trials start in the U.S. each year for cancer, mental health, heart disease and nine other areas, back to 2008, from ClinicalTrials.gov.", "major": true },
   { "date": "2026-12-13", "title": "New: do clinical trials report their results?", "text": "See what share of clinical trials post their results by the legal deadline, split by drug companies, universities and federal agencies, from ClinicalTrials.gov.", "major": true },
   { "date": "2026-12-13", "title": "New: clinical trials recruiting in your state", "text": "See how many studies are looking for participants in each state right now, per 100,000 residents, from ClinicalTrials.gov. Updated weekly.", "major": true },
