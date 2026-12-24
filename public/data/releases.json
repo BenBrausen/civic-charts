@@ -1,5 +1,57 @@
 [
  {
+  "id": "state-drought",
+  "title": "Drought by state",
+  "released": "2026-12-24T13:44:31.719Z",
+  "lastObservation": "2026-12-22",
+  "previousObservation": "2026-12-15",
+  "latest": {
+   "t": "2026-12-22",
+   "v": 27.15,
+   "series": "Contiguous U.S."
+  },
+  "previous": {
+   "t": "2026-12-15",
+   "v": 27.33,
+   "series": "Contiguous U.S."
+  },
+  "unit": {
+   "label": "Share of land area in drought (moderate or worse)",
+   "format": "pct",
+   "decimals": 0,
+   "max": 100
+  },
+  "frequency": "weekly",
+  "topic": "environment",
+  "publisher": "U.S. Drought Monitor (National Drought Mitigation Center, USDA and NOAA)"
+ },
+ {
+  "id": "county-drought",
+  "title": "Drought by county",
+  "released": "2026-12-24T13:44:31.719Z",
+  "lastObservation": "2026-12-22",
+  "previousObservation": "2026-12-15",
+  "latest": {
+   "t": "2026-12-22",
+   "v": 27.15,
+   "series": "Contiguous U.S."
+  },
+  "previous": {
+   "t": "2026-12-15",
+   "v": 27.33,
+   "series": "Contiguous U.S."
+  },
+  "unit": {
+   "label": "Share of land area in drought (moderate or worse)",
+   "format": "pct",
+   "decimals": 0,
+   "max": 100
+  },
+  "frequency": "weekly",
+  "topic": "environment",
+  "publisher": "U.S. Drought Monitor (National Drought Mitigation Center, USDA and NOAA)"
+ },
+ {
   "id": "state-electricity",
   "title": "Home electricity prices by state",
   "released": "2026-12-22T22:59:43.669Z",
