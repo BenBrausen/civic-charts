@@ -2,6 +2,31 @@
  {
   "id": "state-clinical-trials",
   "title": "Clinical trials recruiting by state",
+  "released": "2026-12-29T14:18:26.450Z",
+  "lastObservation": "2026-12-29",
+  "previousObservation": "2026-12-28",
+  "latest": {
+   "t": "2026-12-29",
+   "v": 19.5,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2026-12-28",
+   "v": 19.5,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Studies recruiting per 100,000 residents",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "weekly",
+  "topic": "health",
+  "publisher": "National Library of Medicine (NIH)"
+ },
+ {
+  "id": "state-clinical-trials",
+  "title": "Clinical trials recruiting by state",
   "released": "2026-12-28T14:18:06.783Z",
   "lastObservation": "2026-12-28",
   "previousObservation": "2026-12-22",
