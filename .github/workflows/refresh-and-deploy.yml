@@ -65,6 +65,20 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/build-pages.mjs
       - run: '[ -f _site/index.html ] || cp -r public _site'
+      # The Civic Charts app on Reddit may only fetch from domains Reddit approves, and it
+      # rejected api.civiccharts.com. Copy the poster's Reddit feed onto the main site so the app
+      # reads it from civiccharts.com. If the Worker can't be reached, keep the copy already live.
+      - name: Mirror the Reddit feed onto the site
+        continue-on-error: true
+        run: |
+          mkdir -p _site/feed
+          ok() { node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(!Array.isArray(j.items)) process.exit(1)' "$1"; }
+          for src in https://api.civiccharts.com/feed/reddit.json https://civiccharts.com/feed/reddit.json; do
+            if curl -fsSL --retry 3 --max-time 30 "$src" -o /tmp/reddit.json && ok /tmp/reddit.json; then
+              cp /tmp/reddit.json _site/feed/reddit.json; echo "Reddit feed copied from $src"; exit 0
+            fi
+          done
+          echo "::warning::Reddit feed not copied: neither the Worker nor the live site had it"
       - if: vars.PAGES_ENABLED == 'true'
         uses: actions/upload-pages-artifact@v3
         with: { path: _site }
