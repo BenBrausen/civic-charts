@@ -1,5 +1,182 @@
 [
  {
+  "id": "state-rent",
+  "title": "Median rent by state",
+  "released": "2026-12-30T06:09:56.866Z",
+  "lastObservation": "2025-12-31",
+  "previousObservation": "2024-12-31",
+  "latest": {
+   "t": "2025-12-31",
+   "v": 1474,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2024-12-31",
+   "v": 1413,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Median gross rent per month",
+   "format": "usd",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "housing",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
+  "id": "state-rent-burden",
+  "title": "Rent as a share of income by state",
+  "released": "2026-12-30T06:09:56.866Z",
+  "lastObservation": "2025-12-31",
+  "previousObservation": "2024-12-31",
+  "latest": {
+   "t": "2024-12-31",
+   "v": 30.6,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2024-12-31",
+   "v": 30.6,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Median gross rent as % of household income",
+   "format": "pct",
+   "decimals": 1
+  },
+  "frequency": "annual",
+  "topic": "housing",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
+  "id": "state-price-to-income",
+  "title": "Home price to income by state",
+  "released": "2026-12-30T06:09:56.866Z",
+  "lastObservation": "2025-12-31",
+  "previousObservation": "2024-12-31",
+  "latest": {
+   "t": "2024-12-31",
+   "v": 4.1,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2024-12-31",
+   "v": 4.1,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Median home value ÷ median household income",
+   "format": "number",
+   "decimals": 1,
+   "suffix": "×"
+  },
+  "frequency": "annual",
+  "topic": "housing",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
+  "id": "county-rent",
+  "title": "Median rent by county",
+  "released": "2026-12-30T06:09:56.866Z",
+  "lastObservation": "2025-12-31",
+  "previousObservation": "2024-12-31",
+  "latest": {
+   "t": "2025-12-31",
+   "v": 1474,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2024-12-31",
+   "v": 1413,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Median gross rent per month",
+   "format": "usd",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "housing",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
+  "id": "county-rent-burden",
+  "title": "Rent as a share of income by county",
+  "released": "2026-12-30T06:09:56.866Z",
+  "lastObservation": "2025-12-31",
+  "previousObservation": "2024-12-31",
+  "latest": {
+   "t": "2024-12-31",
+   "v": 30.6,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2024-12-31",
+   "v": 30.6,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Median gross rent as % of household income",
+   "format": "pct",
+   "decimals": 1
+  },
+  "frequency": "annual",
+  "topic": "housing",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
+  "id": "county-price-to-income",
+  "title": "Home price to income by county",
+  "released": "2026-12-30T06:09:56.866Z",
+  "lastObservation": "2025-12-31",
+  "previousObservation": "2024-12-31",
+  "latest": {
+   "t": "2024-12-31",
+   "v": 4.1,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2024-12-31",
+   "v": 4.1,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Median home value ÷ median household income",
+   "format": "number",
+   "decimals": 1,
+   "suffix": "×"
+  },
+  "frequency": "annual",
+  "topic": "housing",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
+  "id": "county-home-value",
+  "title": "Median home value by county",
+  "released": "2026-12-30T06:09:56.866Z",
+  "lastObservation": "2025-12-31",
+  "previousObservation": "2024-12-31",
+  "latest": {
+   "t": "2024-12-31",
+   "v": 332700,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2024-12-31",
+   "v": 332700,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "Median home value (owner estimate)",
+   "format": "usd",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "housing",
+  "publisher": "U.S. Census Bureau"
+ },
+ {
   "id": "state-no-internet",
   "title": "Households with no internet by state",
   "released": "2026-12-29T23:30:22.764Z",
