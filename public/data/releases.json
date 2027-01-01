@@ -1,5 +1,224 @@
 [
  {
+  "id": "trials-by-condition",
+  "title": "New clinical trials by disease area",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2026-12-31",
+  "previousObservation": "2025-12-31",
+  "latest": {
+   "t": "2026-12-31",
+   "v": 1640,
+   "series": "Cancer"
+  },
+  "previous": {
+   "t": "2025-12-31",
+   "v": 1501,
+   "series": "Cancer"
+  },
+  "unit": {
+   "label": "New clinical trials started in the U.S.",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "health",
+  "publisher": "National Library of Medicine (NIH)"
+ },
+ {
+  "id": "food-recalls",
+  "title": "Food recalls",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2026-12-01",
+  "previousObservation": "2026-11-01",
+  "latest": {
+   "t": "2026-12-01",
+   "v": 20,
+   "series": "Class I"
+  },
+  "previous": {
+   "t": "2026-11-01",
+   "v": 36,
+   "series": "Class I"
+  },
+  "unit": {
+   "label": "Food recalls reported per month",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "monthly",
+  "topic": "health",
+  "publisher": "U.S. Food and Drug Administration"
+ },
+ {
+  "id": "drug-recalls",
+  "title": "Drug recalls",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2026-12-01",
+  "previousObservation": "2026-11-01",
+  "latest": {
+   "t": "2026-12-01",
+   "v": 1,
+   "series": "Class I"
+  },
+  "previous": {
+   "t": "2026-11-01",
+   "v": 2,
+   "series": "Class I"
+  },
+  "unit": {
+   "label": "Drug recalls reported per month",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "monthly",
+  "topic": "health",
+  "publisher": "U.S. Food and Drug Administration"
+ },
+ {
+  "id": "disasters",
+  "title": "Major disaster declarations per year",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2026-12-31",
+  "previousObservation": "2025-12-31",
+  "latest": {
+   "t": "2026-12-31",
+   "v": 70,
+   "series": "All major disasters"
+  },
+  "previous": {
+   "t": "2025-12-31",
+   "v": 45,
+   "series": "All major disasters"
+  },
+  "unit": {
+   "label": "Major disaster declarations",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "Federal Emergency Management Agency"
+ },
+ {
+  "id": "county-wildfire-risk",
+  "title": "Wildfire risk by county",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2027-01-01",
+  "previousObservation": "2026-01-01",
+  "latest": null,
+  "previous": null,
+  "unit": {
+   "label": "Wildfire risk score (0-100)",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "Federal Emergency Management Agency"
+ },
+ {
+  "id": "county-risk",
+  "title": "Natural hazard risk by county",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2027-01-01",
+  "previousObservation": "2026-01-01",
+  "latest": null,
+  "previous": null,
+  "unit": {
+   "label": "Overall risk score (0-100)",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "Federal Emergency Management Agency"
+ },
+ {
+  "id": "county-hurricane-risk",
+  "title": "Hurricane risk by county",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2027-01-01",
+  "previousObservation": "2026-01-01",
+  "latest": null,
+  "previous": null,
+  "unit": {
+   "label": "Hurricane risk score (0-100)",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "Federal Emergency Management Agency"
+ },
+ {
+  "id": "county-heat-risk",
+  "title": "Heat wave risk by county",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2027-01-01",
+  "previousObservation": "2026-01-01",
+  "latest": null,
+  "previous": null,
+  "unit": {
+   "label": "Heat wave risk score (0-100)",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "Federal Emergency Management Agency"
+ },
+ {
+  "id": "county-flood-risk",
+  "title": "Inland flooding risk by county",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2027-01-01",
+  "previousObservation": "2026-01-01",
+  "latest": null,
+  "previous": null,
+  "unit": {
+   "label": "Inland flooding risk score (0-100)",
+   "format": "number",
+   "decimals": 1
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "Federal Emergency Management Agency"
+ },
+ {
+  "id": "county-disasters",
+  "title": "Federal disaster declarations by county since 1965",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2026-12-31",
+  "previousObservation": "2025-12-31",
+  "latest": null,
+  "previous": null,
+  "unit": {
+   "label": "Major disaster declarations (running total since 1965)",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "Federal Emergency Management Agency"
+ },
+ {
+  "id": "county-air",
+  "title": "Days with unhealthy air by county",
+  "released": "2027-01-01T06:43:59.520Z",
+  "lastObservation": "2026-12-31",
+  "previousObservation": "2025-12-31",
+  "latest": null,
+  "previous": null,
+  "unit": {
+   "label": "Days with unhealthy air (AQI over 100)",
+   "format": "number",
+   "decimals": 0
+  },
+  "frequency": "annual",
+  "topic": "environment",
+  "publisher": "U.S. Environmental Protection Agency"
+ },
+ {
   "id": "mortgage-rate",
   "title": "30-year mortgage rate",
   "released": "2026-12-31T23:30:09.726Z",
