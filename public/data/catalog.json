@@ -22,7 +22,7 @@
    "Postings on one website, not total U.S. job openings. The official measure is the BLS Job Openings and Labor Turnover Survey (JOLTS)."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-04",
   "buildHash": "kfxr6m",
   "latest": {
@@ -68,7 +68,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "nbtfys",
   "latest": null,
@@ -106,7 +106,7 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-01-01",
   "buildHash": "8wa2z3",
   "latest": {
@@ -202,8 +202,8 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
-  "lastObservation": "2026-01-01",
+  "retrieved": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2027-01-01",
   "buildHash": "4635bm",
   "latest": {
    "t": "2026-01-01",
@@ -213,50 +213,37 @@
   "byState": {
    "10": 15,
    "11": 18.4,
-   "12": 14,
+   "12": 15,
    "15": 16,
-   "16": 7.25,
    "17": 15,
-   "18": 7.25,
-   "19": 7.25,
-   "20": 7.25,
-   "21": 7.25,
-   "23": 15.1,
+   "23": 15.7,
    "24": 15,
    "25": 15,
-   "26": 13.73,
-   "27": 11.41,
+   "26": 15,
+   "27": 11.87,
    "29": 15,
-   "30": 10.853,
-   "31": 15,
+   "30": 11.203,
+   "31": 15.26,
    "32": 12,
-   "33": 7.25,
-   "34": 15.92,
+   "34": 16.484,
    "35": 12,
    "36": 17,
-   "37": 7.25,
-   "38": 7.25,
-   "39": 11,
-   "40": 7.25,
+   "39": 11.406,
    "41": 16.8,
-   "42": 7.25,
-   "44": 16,
-   "46": 11.85,
-   "48": 7.25,
-   "49": 7.25,
-   "50": 14.42,
-   "51": 12.77,
-   "53": 17.13,
+   "44": 17,
+   "46": 12.3,
+   "50": 14.91,
+   "51": 13.75,
+   "53": 17.73,
    "54": 8.75,
-   "55": 7.25,
    "02": 14,
-   "04": 15.15,
+   "04": 15.65,
    "05": 11,
-   "06": 16.9,
-   "08": 15.16,
-   "09": 16.94
+   "06": 17.4,
+   "08": 15.71,
+   "09": 17.48
   },
-  "released": null,
+  "released": "2027-01-02T02:24:25.564Z",
   "hasNational": true,
   "topic": "economy",
   "sourceId": "dol",
@@ -289,7 +276,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1fize4r",
   "latest": {
@@ -383,7 +370,7 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-01-01",
   "buildHash": "egtpn",
   "latest": {
@@ -484,7 +471,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "nbtfys",
   "latest": null,
@@ -521,7 +508,7 @@
    "The survey changed from phone to online interviews in 2024, which may affect comparisons with earlier years."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1oh4dc1",
   "latest": {
@@ -565,7 +552,7 @@
   ],
   "zeroLine": true,
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "14zorey",
   "latest": {
@@ -613,7 +600,7 @@
    "UNRATE"
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1cigjvy",
   "latest": {
@@ -659,7 +646,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "17unu8n",
   "latest": {
@@ -897,7 +884,7 @@
    "Prices are in dollars of each year. A $3 gallon in 2008 cost more in today's money than a $3 gallon today."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-28",
   "buildHash": "eeck45",
   "latest": {
@@ -941,7 +928,7 @@
    "Adjusted with the all-items CPI computed by Civic Charts; the source publishes nominal prices only."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-30",
   "buildHash": "eeck45",
   "latest": {
@@ -983,7 +970,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-31",
   "buildHash": "177tfir",
   "latest": null,
@@ -1026,7 +1013,7 @@
   "geo": "us-counties",
   "description": "Share of each county's land area in moderate drought or worse, weekly over the last two years.",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-29",
   "buildHash": "1jvo0i3",
   "latest": {
@@ -1071,7 +1058,7 @@
   "geo": "us-states",
   "description": "Share of each state's land area in moderate drought or worse, each week since 2000.",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-29",
   "buildHash": "1jvo0i3",
   "latest": {
@@ -1164,8 +1151,8 @@
   "caveats": [
    "Small quakes are detected far more often near dense sensor networks (like the U.S.), so the map over-represents those regions at low magnitudes."
   ],
-  "retrieved": "2027-01-01T19:46:24.318Z",
-  "lastObservation": "2027-01-01T17:39:09.120Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2027-01-02T02:20:37.176Z",
   "buildHash": "cgsd9y",
   "latest": null,
   "released": null,
@@ -1173,8 +1160,8 @@
   "topic": "environment",
   "sourceId": "usgs",
   "tier": "federal",
-  "nEvents": 2163,
-  "firstObservation": "2026-12-02T19:47:41.824Z"
+  "nEvents": 2148,
+  "firstObservation": "2026-12-03T02:41:24.038Z"
  },
  {
   "id": "county-disasters",
@@ -1203,7 +1190,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-31",
   "buildHash": "ufd86n",
   "latest": null,
@@ -1245,7 +1232,7 @@
    "ANNUAL"
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "m9nhzt",
   "latest": {
@@ -1295,7 +1282,7 @@
   "isRate": true,
   "lens": "Heat wave",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2027-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1341,7 +1328,7 @@
    "Alaska and Hawaii records start after 1901, so they have no 1901–2000 baseline and show as no data. Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1bbyz3w",
   "latest": {
@@ -1391,7 +1378,7 @@
    "Alaska and Hawaii records start after 1901, so they have no 1901–2000 baseline and show as no data. D.C. is not reported separately. The national line covers the 48 contiguous states."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1bbyz3w",
   "latest": {
@@ -1492,7 +1479,7 @@
   "isRate": true,
   "lens": "Hurricane",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2027-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1539,7 +1526,7 @@
   "isRate": true,
   "lens": "Inland flooding",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2027-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1578,7 +1565,7 @@
    "ALL"
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-31",
   "buildHash": "ufd86n",
   "latest": {
@@ -1636,7 +1623,7 @@
   "isRate": true,
   "lens": "All hazards",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2027-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1683,7 +1670,7 @@
   "isRate": true,
   "lens": "Wildfire",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2027-01-01",
   "buildHash": "1e08qlx",
   "latest": null,
@@ -1729,7 +1716,7 @@
    "Per-resident figures computed by Civic Charts with Census population estimates."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-09-30",
   "buildHash": "j6lll4",
   "latest": {
@@ -1832,7 +1819,7 @@
    "Per-resident figures computed by Civic Charts with Census population estimates."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-09-30",
   "buildHash": "j6lll4",
   "latest": {
@@ -1939,7 +1926,7 @@
    "negWord": "surplus"
   },
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-09-30",
   "buildHash": "lomc29",
   "latest": {
@@ -1990,7 +1977,7 @@
    "In dollars of each year; the share-of-GDP view adjusts for the size of the economy."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-07-01",
   "buildHash": "lomc29",
   "latest": {
@@ -2035,7 +2022,7 @@
    "Updated once a year, after the fiscal year closes."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-09-30",
   "buildHash": "lomc29",
   "latest": {
@@ -2089,7 +2076,7 @@
   ],
   "defaultChart": "columns",
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-09-30",
   "buildHash": "lomc29",
   "latest": {
@@ -2144,7 +2131,7 @@
   ],
   "defaultChart": "columns",
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-09-30",
   "buildHash": "lomc29",
   "latest": {
@@ -2198,7 +2185,7 @@
    "Shifts in payment timing (when a due date falls on a weekend) can move a month between fiscal years and nudge the 12-month total."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "lomc29",
   "latest": {
@@ -2242,7 +2229,7 @@
    "A growing economy and inflation make nominal debt rise almost every year. Debt as a share of GDP is the measure economists use to judge whether it is getting harder to carry."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-30",
   "buildHash": "15q182",
   "latest": {
@@ -2287,7 +2274,7 @@
    "GDP collapsed briefly in 2020, which spiked the ratio even before new borrowing showed up."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-07-01",
   "buildHash": "15q182",
   "latest": {
@@ -2331,7 +2318,7 @@
    "Inflation adjustment computed by Civic Charts with CPI-U."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-30",
   "buildHash": "15q182",
   "latest": {
@@ -2373,7 +2360,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2412,7 +2399,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2438,7 +2425,7 @@
   "source": {
    "publisher": "National Library of Medicine (NIH)",
    "short": "ClinicalTrials.gov",
-   "dataset": "ClinicalTrials.gov registry, 24,324 trials, retrieved 2027-01-01",
+   "dataset": "ClinicalTrials.gov registry, 24,324 trials, retrieved 2027-01-02",
    "url": "https://clinicaltrials.gov/",
    "portal": "the ClinicalTrials.gov API"
   },
@@ -2458,7 +2445,7 @@
    "ACADEMIC"
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2023-12-31",
   "buildHash": "f8bmzo",
   "latest": {
@@ -2511,7 +2498,7 @@
    "Per-person rate computed by Civic Charts with Census population estimates. The registry keeps no history of past recruiting, so this series starts in December 2026."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-29",
   "buildHash": "ma1t5a",
   "latest": {
@@ -2607,7 +2594,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2646,7 +2633,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -2689,7 +2676,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "c70x4u",
   "latest": null,
@@ -2786,7 +2773,7 @@
   "isCount": true,
   "perCapita": "overdose-rate",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "c70x4u",
   "latest": null,
@@ -2878,7 +2865,7 @@
    "I"
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-01",
   "buildHash": "1nbyyc8",
   "latest": {
@@ -2926,7 +2913,7 @@
    "I"
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-01",
   "buildHash": "1nbyyc8",
   "latest": {
@@ -2961,7 +2948,7 @@
   "source": {
    "publisher": "National Library of Medicine (NIH)",
    "short": "ClinicalTrials.gov",
-   "dataset": "ClinicalTrials.gov registry, retrieved 2027-01-01",
+   "dataset": "ClinicalTrials.gov registry, retrieved 2027-01-02",
    "url": "https://clinicaltrials.gov/",
    "portal": "the ClinicalTrials.gov API"
   },
@@ -2985,7 +2972,7 @@
   "chartTitle": "New U.S. clinical trials for {s}",
   "itemLabel": "Disease area",
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-31",
   "buildHash": "1m3namm",
   "latest": {
@@ -3043,7 +3030,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2023-12-31",
   "buildHash": "aaiuz5",
   "latest": null,
@@ -3082,7 +3069,7 @@
    "MORTGAGE30US"
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-12-31",
   "buildHash": "1ppd8z4",
   "latest": {
@@ -3132,7 +3119,7 @@
    "Connecticut replaced its counties with planning regions in 2022, so it appears as no data on the county map."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2027-09-30",
   "buildHash": "1ae8zqm",
   "latest": {
@@ -3173,7 +3160,7 @@
   ],
   "geo": "us-states",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-07-01",
   "buildHash": "usu383",
   "latest": {
@@ -3276,7 +3263,7 @@
    "county-price-to-income"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3320,7 +3307,7 @@
    "Uses income for all households (renters and owners), so it shows how a typical local household would fare buying the typical local home. Ratio computed by Civic Charts."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3336,6 +3323,260 @@
   "tier": "federal",
   "nEntities": 51,
   "firstObservation": "2009-12-31"
+ },
+ {
+  "category": "Housing",
+  "frequency": "decennial",
+  "geo": "us-states",
+  "isRate": true,
+  "releaseLagDays": 1200,
+  "id": "state-homeownership",
+  "title": "Homeownership by state since 1900",
+  "unit": {
+   "label": "Homeownership rate",
+   "format": "pct",
+   "decimals": 1
+  },
+  "description": "Share of occupied homes that are owned by someone living in them, from every census since 1900.",
+  "longRun": "In {from}, {a} of American households owned their home. By {to}, {b} did.",
+  "source": {
+   "publisher": "U.S. Census Bureau",
+   "dataset": "Historical Census of Housing Tables; 2010 and 2020 Census",
+   "url": "https://www.census.gov/data/tables/time-series/dec/coh-owner.html"
+  },
+  "howToRead": [
+   "This counts homes, not people: the share of occupied homes where an owner lives there, with or without a mortgage.",
+   "Much of the rise came between 1940 and 1960."
+  ],
+  "caveats": [
+   "Alaska and Hawaii have no figures until they appear in the tables (they became states in 1959).",
+   "The census counts every household once a decade, so changes between censuses, like the 2000s housing bubble, mostly don't show."
+  ],
+  "kind": "panel",
+  "retrieved": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2020-04-01",
+  "buildHash": "14oqvjc",
+  "latest": {
+   "t": "2020-04-01",
+   "v": 63.12,
+   "series": "United States"
+  },
+  "byState": {
+   "10": 70.84,
+   "11": 38.32,
+   "12": 65.06,
+   "13": 62.93,
+   "15": 58.84,
+   "16": 70.43,
+   "17": 64.63,
+   "18": 68.4,
+   "19": 70.37,
+   "20": 65.31,
+   "21": 66.44,
+   "22": 65.5,
+   "23": 71.1,
+   "24": 65.03,
+   "25": 60.38,
+   "26": 70.89,
+   "27": 70.56,
+   "28": 68.17,
+   "29": 66.01,
+   "30": 67.3,
+   "31": 65.56,
+   "32": 56.77,
+   "33": 70.51,
+   "34": 61.25,
+   "35": 67.51,
+   "36": 51.26,
+   "37": 64.92,
+   "38": 61.64,
+   "39": 65.42,
+   "40": 64.65,
+   "41": 61.72,
+   "42": 67.28,
+   "44": 59.35,
+   "45": 69.74,
+   "46": 67.02,
+   "47": 65.55,
+   "48": 61.24,
+   "49": 68.99,
+   "50": 69.9,
+   "51": 64.86,
+   "53": 62.18,
+   "54": 72.63,
+   "55": 66.32,
+   "56": 69.37,
+   "01": 67.68,
+   "02": 63.91,
+   "04": 65.31,
+   "05": 64.97,
+   "06": 54.53,
+   "08": 64.52,
+   "09": 64.21
+  },
+  "released": null,
+  "hasNational": true,
+  "topic": "housing",
+  "sourceId": "census",
+  "tier": "federal",
+  "nEntities": 51,
+  "firstObservation": "1900-04-01"
+ },
+ {
+  "category": "Housing",
+  "frequency": "decennial",
+  "geo": "us-states",
+  "isRate": true,
+  "releaseLagDays": 1200,
+  "id": "state-no-plumbing",
+  "title": "Homes without full plumbing by state, 1940 to 2000",
+  "historical": true,
+  "unit": {
+   "label": "Homes without complete plumbing",
+   "format": "pct",
+   "decimals": 1
+  },
+  "description": "Share of homes lacking hot and cold running water, a flush toilet, or a bathtub or shower, from the first census that asked, in 1940, to the last, in 2000.",
+  "longRun": "In {from}, {a} of American homes lacked full plumbing. By {to}, {b} did.",
+  "source": {
+   "publisher": "U.S. Census Bureau",
+   "dataset": "Historical Census of Housing Tables; 2000 Census",
+   "url": "https://www.census.gov/data/tables/time-series/dec/coh-plumbing.html"
+  },
+  "howToRead": [
+   "A home counts as lacking complete plumbing if it is missing any one of these: hot and cold running water, a flush toilet, or a bathtub or shower."
+  ],
+  "caveats": [
+   "The census stopped asking after 2000. A yearly survey took over, but it counts vacant homes differently, so its numbers can't continue this chart. By its count, 0.4% of occupied homes lacked full plumbing in 2020.",
+   "Alaska and Hawaii have no figures until they appear in the tables (they became states in 1959)."
+  ],
+  "kind": "panel",
+  "retrieved": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2000-04-01",
+  "buildHash": "niaxx2",
+  "latest": {
+   "t": "2000-04-01",
+   "v": 1.15,
+   "series": "United States"
+  },
+  "byState": {
+   "10": 0.5,
+   "11": 1.37,
+   "12": 0.6,
+   "13": 0.9,
+   "15": 1.19,
+   "16": 1.38,
+   "17": 0.81,
+   "18": 0.78,
+   "19": 0.79,
+   "20": 1.02,
+   "21": 1.77,
+   "22": 1.43,
+   "23": 4.37,
+   "24": 0.73,
+   "25": 0.73,
+   "26": 1.29,
+   "27": 1.7,
+   "28": 1.58,
+   "29": 1.33,
+   "30": 2.38,
+   "31": 0.84,
+   "32": 0.68,
+   "33": 1.36,
+   "34": 0.7,
+   "35": 3.14,
+   "36": 1.25,
+   "37": 1.05,
+   "38": 1.64,
+   "39": 0.73,
+   "40": 1.47,
+   "41": 0.86,
+   "42": 1.49,
+   "44": 0.76,
+   "45": 1.03,
+   "46": 1.55,
+   "47": 1.05,
+   "48": 1.27,
+   "49": 0.98,
+   "50": 2.26,
+   "51": 1.15,
+   "53": 0.98,
+   "54": 3.01,
+   "55": 1.39,
+   "56": 1.92,
+   "01": 1.24,
+   "02": 12.21,
+   "04": 1.81,
+   "05": 1.69,
+   "06": 0.9,
+   "08": 0.91,
+   "09": 0.63
+  },
+  "released": null,
+  "hasNational": true,
+  "topic": "housing",
+  "sourceId": "census",
+  "tier": "federal",
+  "nEntities": 51,
+  "firstObservation": "1940-04-01"
+ },
+ {
+  "id": "heating-fuel",
+  "title": "How Americans heat their homes since 1940",
+  "category": "Housing",
+  "frequency": "decennial",
+  "releaseLagDays": 1200,
+  "unit": {
+   "label": "Share of homes by main heating fuel",
+   "format": "pct",
+   "decimals": 1
+  },
+  "seriesTitle": "The share of U.S. homes heated mainly with {s}",
+  "itemLabel": "Fuel",
+  "description": "The main fuel used to heat occupied homes, from every census since 1940.",
+  "longRun": "In {from}, {a} of U.S. homes were heated mainly with {s}. By {to}, {b} were.",
+  "source": {
+   "publisher": "U.S. Census Bureau",
+   "dataset": "Historical Census of Housing Tables; American Community Survey (B25040)",
+   "url": "https://www.census.gov/data/tables/time-series/dec/coh-fuels.html"
+  },
+  "howToRead": [
+   "Each home counts once, under the fuel it uses most for heat. Gas includes utility gas and bottled, tank or LP gas; oil includes kerosene."
+  ],
+  "caveats": [
+   "2010 and 2020 come from the American Community Survey (surveys over the five years ending that year), because the census stopped asking after 2000.",
+   "The 1940 table has no separate figures for bottled gas or electricity. Solar, other fuels and homes with no heating fuel are not shown."
+  ],
+  "defaultSeries": [
+   "coal",
+   "gas",
+   "electricity",
+   "oil",
+   "wood"
+  ],
+  "kind": "timeseries",
+  "retrieved": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2020-04-01",
+  "buildHash": "1t35m7d",
+  "latest": {
+   "t": "2020-04-01",
+   "v": 0.1,
+   "series": "Coal"
+  },
+  "released": null,
+  "hasNational": false,
+  "topic": "housing",
+  "sourceId": "census",
+  "tier": "federal",
+  "nSeries": 5,
+  "seriesNames": [
+   "Coal",
+   "Gas",
+   "Electricity",
+   "Oil",
+   "Wood"
+  ],
+  "firstObservation": "1940-04-01"
  },
  {
   "category": "Housing",
@@ -3370,7 +3611,7 @@
    "county-price-to-income"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3415,7 +3656,7 @@
    "Not adjusted for inflation, and the mix of homes being built changes over time (bigger homes push the median up)."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-07-01",
   "buildHash": "1t3bxa5",
   "latest": {
@@ -3459,7 +3700,7 @@
    "Inflation adjustment computed by Civic Charts using CPI-U."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-07-01",
   "buildHash": "1t3bxa5",
   "latest": {
@@ -3507,7 +3748,7 @@
    "county-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3554,7 +3795,7 @@
    "state-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3654,7 +3895,7 @@
   "isCount": true,
   "perCapita": "state-permits",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "wog1mi",
   "latest": null,
@@ -3749,7 +3990,7 @@
   "description": "New housing units authorized by building permits each year, per 1,000 residents.",
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "wog1mi",
   "latest": {
@@ -3851,7 +4092,7 @@
    "county-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3898,7 +4139,7 @@
    "state-rent-burden"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "vf38ck",
   "latest": {
@@ -3939,7 +4180,7 @@
    "Not adjusted for inflation."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-30",
   "buildHash": "1ybjrpp",
   "latest": null,
@@ -4038,7 +4279,7 @@
   ],
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "1x4ugtu",
   "latest": null,
@@ -4049,6 +4290,105 @@
   "tier": "federal",
   "nEntities": 3144,
   "firstObservation": "2011-07-01"
+ },
+ {
+  "category": "People",
+  "frequency": "decennial",
+  "geo": "us-states",
+  "isRate": true,
+  "releaseLagDays": 1200,
+  "id": "state-foreign-born",
+  "title": "Foreign-born population by state since 1850",
+  "unit": {
+   "label": "Residents born outside the U.S.",
+   "format": "pct",
+   "decimals": 1
+  },
+  "description": "Share of each state's residents who were not U.S. citizens at birth, from every census since 1850.",
+  "longRun": "In {hiYear}, {hi} of people in the U.S. were born abroad. That fell to {lo} in {loYear} and was {b} in {to}.",
+  "source": {
+   "publisher": "U.S. Census Bureau",
+   "dataset": "Historical Census Statistics on the Foreign-Born Population; American Community Survey (B05002)",
+   "url": "https://www.census.gov/library/working-papers/2006/demo/POP-twps0081.html"
+  },
+  "howToRead": [
+   "Foreign-born means not a U.S. citizen at birth. It includes naturalized citizens, legal residents, students, refugees and people without legal status.",
+   "People born abroad to American parents, or in Puerto Rico and other U.S. territories, count as native."
+  ],
+  "caveats": [
+   "2010 and 2020 come from the American Community Survey (surveys over the five years ending that year), because the census stopped asking after 2000.",
+   "Blank states were not yet counted separately. For 1860 to 1880, South Dakota shows all of Dakota Territory; for 1850 and 1860, Virginia includes what became West Virginia.",
+   "Alaska and Hawaii have no figures until they appear in the tables (they became states in 1959)."
+  ],
+  "kind": "panel",
+  "retrieved": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2020-04-01",
+  "buildHash": "1uuch5h",
+  "latest": {
+   "t": "2020-04-01",
+   "v": 13.51,
+   "series": "United States"
+  },
+  "byState": {
+   "10": 9.42,
+   "11": 13.42,
+   "12": 20.79,
+   "13": 10.16,
+   "15": 18.29,
+   "16": 5.87,
+   "17": 13.94,
+   "18": 5.31,
+   "19": 5.41,
+   "20": 7.01,
+   "21": 3.95,
+   "22": 4.14,
+   "23": 3.59,
+   "24": 15.17,
+   "25": 16.86,
+   "26": 6.88,
+   "27": 8.4,
+   "28": 2.32,
+   "29": 4.19,
+   "30": 2.2,
+   "31": 7.41,
+   "32": 19.4,
+   "33": 6.1,
+   "34": 22.65,
+   "35": 9.21,
+   "36": 22.4,
+   "37": 8.02,
+   "38": 4.26,
+   "39": 4.65,
+   "40": 6.02,
+   "41": 9.81,
+   "42": 7.01,
+   "44": 14.02,
+   "45": 5.17,
+   "46": 3.97,
+   "47": 5.13,
+   "48": 16.84,
+   "49": 8.39,
+   "50": 4.56,
+   "51": 12.56,
+   "53": 14.5,
+   "54": 1.64,
+   "55": 5.01,
+   "56": 3.32,
+   "01": 3.43,
+   "02": 7.78,
+   "04": 13.21,
+   "05": 4.92,
+   "06": 26.59,
+   "08": 9.49,
+   "09": 14.6
+  },
+  "released": null,
+  "hasNational": true,
+  "topic": "people",
+  "sourceId": "census",
+  "tier": "federal",
+  "nEntities": 51,
+  "firstObservation": "1850-04-01"
  },
  {
   "category": "People",
@@ -4085,7 +4425,7 @@
   ],
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "1x4ugtu",
   "latest": null,
@@ -4127,7 +4467,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "sxbl6u",
   "latest": null,
@@ -4138,6 +4478,103 @@
   "tier": "federal",
   "nEntities": 3144,
   "firstObservation": "2020-07-01"
+ },
+ {
+  "category": "People",
+  "frequency": "decennial",
+  "geo": "us-states",
+  "isRate": true,
+  "releaseLagDays": 1200,
+  "id": "state-living-alone",
+  "title": "People living alone by state since 1940",
+  "unit": {
+   "label": "Households with one person",
+   "format": "pct",
+   "decimals": 1
+  },
+  "description": "Share of households made up of one person living alone, from every census since 1940.",
+  "longRun": "In {from}, {a} of American households were one person living alone. By {to}, {b} were.",
+  "source": {
+   "publisher": "U.S. Census Bureau",
+   "dataset": "Historical Census of Housing Tables; 2010 and 2020 Census",
+   "url": "https://www.census.gov/data/tables/time-series/dec/coh-livealone.html"
+  },
+  "howToRead": [
+   "This is a share of households, not of people. One in four households living alone is far fewer than one in four people."
+  ],
+  "caveats": [
+   "Alaska and Hawaii have no figures until they appear in the tables (they became states in 1959).",
+   "College dorms, nursing homes, barracks and other group housing are not households and are not counted."
+  ],
+  "kind": "panel",
+  "retrieved": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2020-04-01",
+  "buildHash": "1a356h1",
+  "latest": {
+   "t": "2020-04-01",
+   "v": 27.61,
+   "series": "United States"
+  },
+  "byState": {
+   "10": 26.71,
+   "11": 43.71,
+   "12": 27.27,
+   "13": 26.51,
+   "15": 24.06,
+   "16": 23.95,
+   "17": 29.57,
+   "18": 28.5,
+   "19": 30.03,
+   "20": 28.98,
+   "21": 29.05,
+   "22": 29.36,
+   "23": 30.24,
+   "24": 27.01,
+   "25": 28.83,
+   "26": 29.66,
+   "27": 28.82,
+   "28": 29.71,
+   "29": 30.05,
+   "30": 30.27,
+   "31": 29.48,
+   "32": 26.59,
+   "33": 27.09,
+   "34": 25.59,
+   "35": 29.5,
+   "36": 30.01,
+   "37": 28.46,
+   "38": 32.81,
+   "39": 30.8,
+   "40": 28.38,
+   "41": 27.19,
+   "42": 29.68,
+   "44": 31.05,
+   "45": 28.1,
+   "46": 30.29,
+   "47": 28.2,
+   "48": 24.91,
+   "49": 19.56,
+   "50": 30.42,
+   "51": 27.17,
+   "53": 26.87,
+   "54": 30.43,
+   "55": 30.26,
+   "56": 29.75,
+   "01": 29.48,
+   "02": 27.38,
+   "04": 26.59,
+   "05": 29.16,
+   "06": 22.98,
+   "08": 27.19,
+   "09": 28.61
+  },
+  "released": null,
+  "hasNational": true,
+  "topic": "people",
+  "sourceId": "census",
+  "tier": "federal",
+  "nEntities": 51,
+  "firstObservation": "1940-04-01"
  },
  {
   "category": "People",
@@ -4173,7 +4610,7 @@
   "countOk": true,
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "rypnhu",
   "latest": null,
@@ -4210,7 +4647,7 @@
    "Estimates are revised after each decennial census, so older numbers may change."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-01-01",
   "buildHash": "dqh6te",
   "latest": {
@@ -4312,7 +4749,7 @@
   "zeroLine": true,
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "rypnhu",
   "latest": null,
@@ -4354,7 +4791,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "sxbl6u",
   "latest": null,
@@ -4399,7 +4836,7 @@
   "zeroLine": true,
   "geo": "us-counties",
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-07-01",
   "buildHash": "rypnhu",
   "latest": null,
@@ -4459,7 +4896,7 @@
    "negPhrase": "prices outpaced pay by {v}"
   },
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "m8b07s",
   "latest": {
@@ -4513,7 +4950,7 @@
   ],
   "releaseLagDays": 75,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-10-01",
   "buildHash": "jjg00s",
   "latest": {
@@ -4617,7 +5054,7 @@
   ],
   "releaseLagDays": 75,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-10-01",
   "buildHash": "jjg00s",
   "latest": {
@@ -4721,7 +5158,7 @@
   "itemLabel": "Category",
   "zeroLine": true,
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "12xcrs7",
   "latest": {
@@ -4781,7 +5218,7 @@
    "Covers private-sector employees and is an average, not the typical (median) worker."
   ],
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "m8b07s",
   "latest": {
@@ -4828,7 +5265,7 @@
   "chartTitle": "U.S. price of {s}",
   "itemLabel": "Item",
   "kind": "timeseries",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2026-11-01",
   "buildHash": "1fz50tg",
   "latest": {
@@ -5195,7 +5632,7 @@
    "county-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5243,7 +5680,7 @@
    "state-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5345,7 +5782,7 @@
    "county-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5393,7 +5830,7 @@
    "state-no-internet"
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1ps4id4",
   "latest": {
@@ -5605,7 +6042,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "2x38mb",
   "latest": null,
@@ -5642,7 +6079,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2024-12-31",
   "buildHash": "1xuk97z",
   "latest": null,
@@ -5686,7 +6123,7 @@
    "GDP measures the size of an economy, not how well off its people are; divide by population for that."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1ptbdc9",
   "latest": null,
@@ -5730,7 +6167,7 @@
    "An average, not what a typical person earns: a few very high incomes or oil wealth can lift it a lot."
   ],
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2025-12-31",
   "buildHash": "1ptbdc9",
   "latest": null,
@@ -5767,7 +6204,7 @@
   ],
   "isRate": true,
   "kind": "panel",
-  "retrieved": "2027-01-01T19:46:24.318Z",
+  "retrieved": "2027-01-02T02:24:25.564Z",
   "lastObservation": "2024-12-31",
   "buildHash": "t6zmsr",
   "latest": null,

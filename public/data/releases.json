@@ -1,5 +1,30 @@
 [
  {
+  "id": "state-min-wage",
+  "title": "Minimum wage by state",
+  "released": "2027-01-02T02:24:25.564Z",
+  "lastObservation": "2027-01-01",
+  "previousObservation": "2026-01-01",
+  "latest": {
+   "t": "2026-01-01",
+   "v": 7.25,
+   "series": "United States"
+  },
+  "previous": {
+   "t": "2026-01-01",
+   "v": 7.25,
+   "series": "United States"
+  },
+  "unit": {
+   "label": "State minimum hourly wage",
+   "format": "usd",
+   "decimals": 2
+  },
+  "frequency": "annual",
+  "topic": "economy",
+  "publisher": "U.S. Department of Labor"
+ },
+ {
   "id": "trials-by-condition",
   "title": "New clinical trials by disease area",
   "released": "2027-01-01T06:43:59.520Z",
