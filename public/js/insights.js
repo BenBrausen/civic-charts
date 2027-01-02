@@ -77,6 +77,18 @@
     return { headline, facts, trend: Math.sign(gap), stats: { first: { t: both[0].t, v: both[0].a }, last: { t: last.t, v: last.a }, peak: { t: pkA.t, v: pkA.a }, trough: { t: last.t, v: last.a }, avg: avgA } };
   }
 
+  // A dataset's own long-run sentence (ds.longRun), filled from the data: {a}/{from} first value,
+  // {b}/{to} latest, {hi}/{hiYear} and {lo}/{loYear} the extremes, {s} the series. A high-low-now
+  // sentence only works when the high came before the low, so a narrower window drops it.
+  function longRunText(ds, pts, v, d, s = '') {
+    const p = pts.filter(x => x.v != null);
+    if (!ds.longRun || p.length < 3) return null;
+    const a = p[0], b = p.at(-1), hi = p.reduce((m, x) => (x.v > m.v ? x : m)), lo = p.reduce((m, x) => (x.v < m.v ? x : m));
+    if (ds.longRun.includes('{hi}') && !(hi.t < lo.t && lo.t < b.t)) return null;
+    const val = { a: v(a.v), from: d(a.t), b: v(b.v), to: d(b.t), hi: v(hi.v), hiYear: d(hi.t), lo: v(lo.v), loYear: d(lo.t), s };
+    return ds.longRun.replace(/\{(\w+)\}/g, (_, k) => val[k] ?? '');
+  }
+
   // The auto-poster's angle (&angle= on the render hook): the headline leads with the move that
   // made this post newsworthy. Computed here from the data, never passed in as text, so every
   // number is the data's own. Specs: change:N (last N readings), since:YYYY-MM-DD, record.
@@ -159,6 +171,7 @@
     else if (u.format === 'usdT' || ds.unit.format === 'usd' && first.v > 0 && last.v / first.v > 1.5)
       headline = `${name} reached ${v(last.v)} ${at} ${d(last.t)}, ${PS.fmtChange(first.v, last.v, u).replace(/^\+/, 'up ')} since ${startY}.`;
     else headline = `${name} was ${v(last.v)} ${at} ${d(last.t)}, ${last.v > avg ? 'above' : 'below'} its ${startY}–${yr(last.t)} average of ${v(avg)}.`;
+    headline = longRunText(ds, pts, v, t => PS.fmtDate(t, f), noun) || headline;
     const angle = o?.angle ? angleText(o.angle, pts, { name, u, f, d, v, at }) : null;
     if (angle) { headline = angle; facts.push({ k: 'angle', text: angle }); }
     facts.push({ k: 'latest', text: `Latest: ${v(last.v)} (${d(last.t)}).` });
@@ -193,6 +206,9 @@
     if (race && then.length && then[0].e.id !== top.e.id && fi !== li)
       headline = `${top.e.name} now ranks first in ${lbl} at ${v(top.v)}. In ${PS.fmtDate(ds._tms[fi], f)}, ${then[0].e.name} led.`;
     else headline = `${ds.scopeName ? `In ${ds.scopeName}, ` : ''}${top.e.name} ranks highest (${v(top.v)}) and ${bot.e.name} lowest (${v(bot.v)}) for ${lbl}, as of ${d(li)}.`;
+    // Once-a-decade data: the story is the long run, so the national change leads.
+    const long = !race && !ds.scopeName && ds.national ? longRunText(ds, idx.map(i => ({ t: ds._tms[i], v: ds.national.values[i] })), v, d => PS.fmtDate(d, f)) : null;
+    if (long) headline = `${long} ${top.e.name} ${ds.historical ? 'ranked' : 'ranks'} highest (${v(top.v)}) and ${bot.e.name} lowest (${v(bot.v)}).`;
     // Elections: say how many places each side led AND how many votes those places hold,
     // because a shaded map gives empty land the same weight as cities.
     if (ds.election) {
@@ -315,8 +331,9 @@
     if (ds.lastObservation) {
       const age = (Date.now() - +PS.parseDate(ds.lastObservation)) / DAY;
       // releaseLagDays: sources that publish well after the period ends (EIA-861M runs ~2.5 months behind).
-      const allowed = ({ 'real-time': 2, daily: 7, weekly: 21, monthly: 75, quarterly: 200, annual: 730, fiscal: 730, quadrennial: 4 * 365 + 120 }[ds.frequency] || 400) + (ds.releaseLagDays || 0);
-      if (age > allowed) add('warn', 'Data may be out of date', `Latest observation is ${PS.fmtDate(ds.lastObservation, ds.frequency, true)}. Check the publisher for a newer release before publishing.`);
+      const allowed = ({ 'real-time': 2, daily: 7, weekly: 21, monthly: 75, quarterly: 200, annual: 730, fiscal: 730, quadrennial: 4 * 365 + 120, decennial: 3653 }[ds.frequency] || 400) + (ds.releaseLagDays || 0);
+      if (ds.historical) add('info', 'Historical series', `This series ended with ${PS.fmtDate(ds.lastObservation, ds.frequency, true)}. Say so if you share it.`);
+      else if (age > allowed) add('warn', 'Data may be out of date', `Latest observation is ${PS.fmtDate(ds.lastObservation, ds.frequency, true)}. Check the publisher for a newer release before publishing.`);
       else add('pass', 'Data is current', `Latest observation: ${PS.fmtDate(ds.lastObservation, ds.frequency, true)} (${ds.frequency} release).`);
     }
 

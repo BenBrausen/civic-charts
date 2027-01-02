@@ -518,7 +518,7 @@
       bars = [...by.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => ({ k, label: String(k), v }));
       // Long records (NASA's starts in 1880) keep every year; bars just get thinner.
       if (bars.length > 160) bars = bars.slice(-160);
-      label = ds.frequency === 'annual' || ds.frequency === 'fiscal' ? '' : 'Annual average';
+      label = ['annual', 'fiscal', 'decennial'].includes(ds.frequency) ? '' : 'Annual average';
     }
     const n = bars.length;
     const tf = v => fmt(v, ds.kind === 'events' ? { format: 'number', decimals: 0 } : ds.unit, { short: true });
@@ -566,6 +566,10 @@
     return lerp(a, b, f);
   }
 
+  // Colors and bars glide between readings, but with years between them (a census, an election) the
+  // numbers must be the real ones for the year on screen, never an in-between figure.
+  const shownAt = (ds, e, idx, tau) => (['decennial', 'quadrennial'].includes(ds.frequency) ? e.values[idx[Math.round(tau)]] : valAt(e, idx, tau));
+
   CHART_DRAW.barrace = function (ctx, C, st) {
     const S = st.S, T = st.T, ds = st.ds, o = st.o, idx = st.view.idx;
     const N = Math.min(o.topN || 10, ds.entities.length);
@@ -608,7 +612,7 @@
       const nm = PS.fit(ctx, r.e.name, labelW);
       ctx.fillText(nm, left - 14 * S, yy + bh / 2);
       ctx.textAlign = 'left'; ctx.fillStyle = T.muted; ctx.font = font(st, 500, Math.min(24 * S, bh * 0.46) * st.ts);
-      ctx.fillText(fmt(r.v, ds.unit, { short: true }), x(r.v) + 12 * S, yy + bh / 2);
+      ctx.fillText(fmt(shownAt(ds, r.e, idx, tau) ?? r.v, ds.unit, { short: true }), x(r.v) + 12 * S, yy + bh / 2);
     }
     ctx.globalAlpha = st.aChart;
   };
@@ -712,7 +716,7 @@
     ctx.fillStyle = st.dark ? '#2b2f36' : '#e9e7e1'; roundRect(ctx, lgX + lgW + 30 * S, lgY, 18 * S, 18 * S, 3 * S); ctx.fill();
     ctx.fillStyle = T.faint; ctx.fillText('No data', lgX + lgW + 56 * S, lgY - 2 * S);
     // ranked lists
-    const ranked = ds.entities.filter(PS.rankable(o)).map(e => ({ e, v: vals.get(String(e.id)) })).filter(r => r.v != null).sort((a, b) => b.v - a.v);
+    const ranked = ds.entities.filter(PS.rankable(o)).map(e => ({ e, v: shownAt(ds, e, idx, tau) })).filter(r => r.v != null).sort((a, b) => b.v - a.v);
     const n = nList;
     const lists = [[ds.election ? 'Most Democratic' : 'Highest', ranked.slice(0, n)], [ds.election ? 'Most Republican' : 'Lowest', ranked.slice(-n).reverse()]];
     const drawList = (title, items, x, y, w) => {

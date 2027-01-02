@@ -1,4 +1,6 @@
 [
+  { "date": "2027-01-02", "title": "New: census history, back to 1850", "text": "Five charts built from every U.S. census: homeownership since 1900, people living alone, the foreign-born population since 1850, homes without full plumbing, and how Americans heat their homes.", "major": true },
+  { "date": "2027-01-02", "title": "Fixed: census and election map videos show each year's exact numbers, not in-between ones" },
   { "date": "2026-12-23", "title": "Maps lead with per-person rates", "text": "Overdose deaths, housing permits and world GDP now open on per-person numbers, so big states and countries no longer top the list just for being big. Totals are still one tap away, and a new GDP per person map is added." },
   { "date": "2026-12-15", "title": "New: clinical trials by disease area", "text": "See how many new clinical trials start in the U.S. each year for cancer, mental health, heart disease and nine other areas, back to 2008, from ClinicalTrials.gov.", "major": true },
   { "date": "2026-12-13", "title": "New: do clinical trials report their results?", "text": "See what share of clinical trials post their results by the legal deadline, split by drug companies, universities and federal agencies, from ClinicalTrials.gov.", "major": true },

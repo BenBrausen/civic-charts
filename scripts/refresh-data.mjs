@@ -369,6 +369,161 @@ builders['state-population'] = async () => {
     national: { name: 'United States (50 states + DC)', values: times.map((_, i) => entities.reduce((a, e) => a + (e.values[i] ?? 0), 0)) } }, times, entities);
 };
 
+// ---------- once a decade: the census, back to 1850 ----------
+// Census Bureau historical tables (1850-2000), continued with the 2010 and 2020 censuses, or the
+// American Community Survey (5-year, 2010 and 2020) for questions the census stopped asking after
+// 2000. The newer years come from the Census API, which needs CENSUS_API_KEY; without them the
+// build fails and the previous snapshot stays, rather than publishing a chart that ends in 2000.
+const COH = 'https://www2.census.gov/programs-surveys/decennial/tables/time-series/';
+const censusDay = y => `${y}-04-01`;
+const stateKey = new Map(STATES.flatMap(([ab, fips, name]) => [[ab, fips], [name, fips]]).concat([['US', 'US'], ['United States', 'US'], ['Dist. of Columbia', '11']]));
+// Share (percent) for the U.S. and every state: Map('US' | fips -> value).
+async function censusShare(path, num, den) {
+  const key = process.env.CENSUS_API_KEY; if (!key) throw new Error('needs CENSUS_API_KEY for 2010 and 2020');
+  const m = new Map(), vars = [...new Set([...num, ...den])];
+  for (const geo of ['us:1', 'state:*']) {
+    // The Census API sometimes hangs: give each try 40 seconds.
+    let res; for (let i = 1; !res; i++) {
+      try { const q = await fetch(`https://api.census.gov/data/${path}?get=${vars.join(',')}&for=${geo}&key=${key}`, { signal: AbortSignal.timeout(40e3) }); if (!q.ok) throw new Error(`HTTP ${q.status}`); res = await q.json(); }
+      catch (e) { if (i >= 5) throw new Error(`Census API ${path}: ${e.message}`); await new Promise(ok => setTimeout(ok, 3000 * i)); }
+    }
+    const [h, ...rows] = res;
+    const sum = (r, vs) => vs.reduce((a, v) => a + +r[h.indexOf(v)], 0);
+    for (const r of rows) { const d = sum(r, den), v = sum(r, num) / d * 100; if (d > 0 && v >= 0 && v <= 100) m.set(geo === 'us:1' ? 'US' : r[h.indexOf('state')], round(v, 2)); }
+  }
+  if (m.size < 52) throw new Error(`${path}: only ${m.size} places`);
+  return m;
+}
+// 2000, 2010 and 2020 are final, so once a snapshot has them they're reused instead of asked for again.
+async function addCensusYear(by, id, y, load) {
+  const d = await fs.readFile(path.join(OUT, id + '.json'), 'utf8').then(JSON.parse).catch(() => null), i = d ? d.times.indexOf(censusDay(y)) : -1;
+  const m = i < 0 ? null : new Map([['US', d.national.values[i]], ...d.entities.map(e => [e.id, e.values[i]])].filter(x => x[1] != null));
+  by.set(y, m?.size >= 52 ? m : await load());
+}
+// Text tables with one column per census: "Alabama  72.5%  70.5% ...", years in the header row.
+async function cohRates(file) {
+  const lines = (await get(COH + file, 'latin1')).split(/\r?\n/), years = lines.find(l => /^\s*2000\s+1990/.test(l))?.trim().split(/\s+/);
+  if (!years) throw new Error(`${file}: no year header`);
+  const by = new Map(years.map(y => [+y, new Map()]));
+  for (const l of lines) {
+    const mm = /^(\S.*?)\s+((?:(?:[\d.]+%|NA)\s*)+)$/.exec(l), id = mm && stateKey.get(mm[1].trim()); if (!id) continue;
+    mm[2].trim().split(/\s+/).forEach((v, i) => { if (v !== 'NA' && years[i]) by.get(+years[i]).set(id, parseFloat(v)); });
+  }
+  for (const [y, m] of by) if (m.size < 47) throw new Error(`${file}: ${y} has only ${m.size} places`);
+  return by;
+}
+function censusPanel(meta, by) {
+  const years = [...by.keys()].sort((a, b) => a - b), at = id => years.map(y => by.get(y).get(id) ?? null);
+  return panel({ category: 'People', frequency: 'decennial', geo: 'us-states', isRate: true, releaseLagDays: 1200, ...meta, national: { name: 'United States', values: at('US') } },
+    years.map(censusDay), STATES.map(([ab, fips, name]) => ({ id: fips, code: ab, name, values: at(fips) })));
+}
+const notStates = 'Alaska and Hawaii have no figures until they appear in the tables (they became states in 1959).';
+
+builders['state-homeownership'] = async () => {
+  const by = await cohRates('coh-owner/owner-tab.txt');
+  // Owners = everyone not renting.
+  const share = async (path, all, renters) => new Map([...await censusShare(path, [renters], [all])].map(([k, v]) => [k, round(100 - v, 2)]));
+  await addCensusYear(by, 'state-homeownership', 2010, () => share('2010/dec/sf1', 'H004001', 'H004004'));
+  await addCensusYear(by, 'state-homeownership', 2020, () => share('2020/dec/dhc', 'H4_001N', 'H4_004N'));
+  return censusPanel({ id: 'state-homeownership', title: 'Homeownership by state since 1900', category: 'Housing',
+    unit: { label: 'Homeownership rate', format: 'pct', decimals: 1 },
+    description: 'Share of occupied homes that are owned by someone living in them, from every census since 1900.',
+    longRun: 'In {from}, {a} of American households owned their home. By {to}, {b} did.',
+    source: { publisher: 'U.S. Census Bureau', dataset: 'Historical Census of Housing Tables; 2010 and 2020 Census', url: 'https://www.census.gov/data/tables/time-series/dec/coh-owner.html' },
+    howToRead: ['This counts homes, not people: the share of occupied homes where an owner lives there, with or without a mortgage.',
+      'Much of the rise came between 1940 and 1960.'],
+    caveats: [notStates, 'The census counts every household once a decade, so changes between censuses, like the 2000s housing bubble, mostly don\'t show.'] }, by);
+};
+
+builders['state-living-alone'] = async () => {
+  const by = await cohRates('coh-livealone/livealone-rates.txt');
+  await addCensusYear(by, 'state-living-alone', 2010, () => censusShare('2010/dec/sf1', ['H013002'], ['H013001']));
+  await addCensusYear(by, 'state-living-alone', 2020, () => censusShare('2020/dec/dhc', ['H9_002N'], ['H9_001N']));
+  return censusPanel({ id: 'state-living-alone', title: 'People living alone by state since 1940',
+    unit: { label: 'Households with one person', format: 'pct', decimals: 1 },
+    description: 'Share of households made up of one person living alone, from every census since 1940.',
+    longRun: 'In {from}, {a} of American households were one person living alone. By {to}, {b} were.',
+    source: { publisher: 'U.S. Census Bureau', dataset: 'Historical Census of Housing Tables; 2010 and 2020 Census', url: 'https://www.census.gov/data/tables/time-series/dec/coh-livealone.html' },
+    howToRead: ['This is a share of households, not of people. One in four households living alone is far fewer than one in four people.'],
+    caveats: [notStates, 'College dorms, nursing homes, barracks and other group housing are not households and are not counted.'] }, by);
+};
+
+builders['state-foreign-born'] = async () => {
+  const rows = parseCSV(await get('https://www2.census.gov/library/working-papers/2006/demo/pop-twps0081/tab14.csv', 'latin1'));
+  const by = new Map(); let cols = [];
+  const num = s => { const v = +String(s ?? '').replace(/,/g, ''); return String(s ?? '').trim() && Number.isFinite(v) ? v : null; };
+  for (const r of rows) {
+    if (/^Region, division/.test(r[0])) { cols = r.map((c, i) => [+/^\d{4}/.exec(c.trim())?.[0], i]).filter(c => c[0]); for (const [y] of cols) by.set(y, new Map()); continue; }
+    // ".....Virginia 3 ......": a name between leaders, sometimes with a footnote number. Cells can
+    // hold just a footnote number too (" 2 "), which is not a population.
+    const id = stateKey.get(/[A-Z][A-Za-z ]+[a-z]/.exec(r[0])?.[0]); if (!id) continue;
+    for (const [y, i] of cols) { const all = num(r[i]), fb = num(r[i + 2]); if (all > 1000 && fb != null) by.get(y).set(id, round(fb / all * 100, 2)); }
+  }
+  if (by.size !== 16 || [...by.values()].some(m => !m.has('US') || m.size < 30)) throw new Error('foreign-born table changed shape');
+  for (const y of [2010, 2020]) await addCensusYear(by, 'state-foreign-born', y, () => censusShare(`${y}/acs/acs5`, ['B05002_013E'], ['B05002_001E']));
+  return censusPanel({ id: 'state-foreign-born', title: 'Foreign-born population by state since 1850',
+    unit: { label: 'Residents born outside the U.S.', format: 'pct', decimals: 1 },
+    description: 'Share of each state\'s residents who were not U.S. citizens at birth, from every census since 1850.',
+    longRun: 'In {hiYear}, {hi} of people in the U.S. were born abroad. That fell to {lo} in {loYear} and was {b} in {to}.',
+    source: { publisher: 'U.S. Census Bureau', dataset: 'Historical Census Statistics on the Foreign-Born Population; American Community Survey (B05002)', url: 'https://www.census.gov/library/working-papers/2006/demo/POP-twps0081.html' },
+    howToRead: ['Foreign-born means not a U.S. citizen at birth. It includes naturalized citizens, legal residents, students, refugees and people without legal status.',
+      'People born abroad to American parents, or in Puerto Rico and other U.S. territories, count as native.'],
+    caveats: ['2010 and 2020 come from the American Community Survey (surveys over the five years ending that year), because the census stopped asking after 2000.',
+      'Blank states were not yet counted separately. For 1860 to 1880, South Dakota shows all of Dakota Territory; for 1850 and 1860, Virginia includes what became West Virginia.',
+      notStates] }, by);
+};
+
+builders['state-no-plumbing'] = async () => {
+  const lines = (await get(COH + 'coh-plumbing/plumbing-tab.txt', 'latin1')).split(/\r?\n/), by = new Map(); let yrs = [];
+  for (const l of lines) {
+    const h = /^\s+(19\d0)\s+(19\d0)\s*$/.exec(l); if (h) { yrs = [+h[1], +h[2]]; for (const y of yrs) by.set(y, new Map()); continue; }
+    const id = /^[A-Z]{2}\s/.test(l) && stateKey.get(l.slice(0, 2)); if (!id) continue;
+    // Complete, lacking, percent lacking, for each of the two censuses.
+    const c = l.slice(2).trim().split(/\s+/).map(x => parseFloat(x.replace(/[,%]/g, '')));
+    yrs.forEach((y, i) => { const [ok, no] = c.slice(i * 3, i * 3 + 2); if (ok > 0 && no >= 0) by.get(y).set(id, round(no / (ok + no) * 100, 2)); });
+  }
+  if (by.size !== 6) throw new Error('plumbing table changed shape');
+  await addCensusYear(by, 'state-no-plumbing', 2000, () => censusShare('2000/dec/sf3', ['H047003'], ['H047001']));
+  // It stops here on purpose. The American Community Survey asks too, but treats vacant homes
+  // differently: all homes would "rise" to 2.0% in 2020 while occupied ones fell to 0.4%.
+  return censusPanel({ id: 'state-no-plumbing', title: 'Homes without full plumbing by state, 1940 to 2000', category: 'Housing', historical: true,
+    unit: { label: 'Homes without complete plumbing', format: 'pct', decimals: 1 },
+    description: 'Share of homes lacking hot and cold running water, a flush toilet, or a bathtub or shower, from the first census that asked, in 1940, to the last, in 2000.',
+    longRun: 'In {from}, {a} of American homes lacked full plumbing. By {to}, {b} did.',
+    source: { publisher: 'U.S. Census Bureau', dataset: 'Historical Census of Housing Tables; 2000 Census', url: 'https://www.census.gov/data/tables/time-series/dec/coh-plumbing.html' },
+    howToRead: ['A home counts as lacking complete plumbing if it is missing any one of these: hot and cold running water, a flush toilet, or a bathtub or shower.'],
+    caveats: ['The census stopped asking after 2000. A yearly survey took over, but it counts vacant homes differently, so its numbers can\'t continue this chart. By its count, 0.4% of occupied homes lacked full plumbing in 2020.', notStates] }, by);
+};
+
+builders['heating-fuel'] = async () => {
+  const G = { gas: [0, 1], electricity: [2], oil: [3], coal: [4], wood: [5] }, by = new Map();
+  for (let y = 1940; y <= 2000; y += 10) {
+    const l = (await get(`${COH}coh-fuels/fuels${y}.txt`, 'latin1')).split(/\r?\n/).find(x => /^(US|United States)\s/.test(x));
+    const c = l?.replace(/^(US|United States)\s+[\d,]+\s+/, '').trim().split(/\s+/).map(x => (x === 'NA' ? null : parseFloat(x)));
+    if (!(c?.length >= 8)) throw new Error(`fuels${y}: row changed shape`);
+    by.set(y, Object.fromEntries(Object.entries(G).map(([k, ix]) => { const v = ix.map(i => c[i]).filter(x => x != null); return [k, v.length ? round(v.reduce((a, b) => a + b, 0), 1) : null]; })));
+  }
+  const V = { gas: ['B25040_002E', 'B25040_003E'], electricity: ['B25040_004E'], oil: ['B25040_005E'], coal: ['B25040_006E'], wood: ['B25040_007E'] };
+  const prev = await fs.readFile(path.join(OUT, 'heating-fuel.json'), 'utf8').then(JSON.parse).catch(() => null);
+  for (const y of [2010, 2020]) {
+    const old = Object.fromEntries(Object.keys(V).map(k => [k, prev?.series.find(s => s.id === k)?.points.find(p => p[0] === censusDay(y))?.[1]]));
+    if (Object.values(old).every(Number.isFinite)) { by.set(y, old); continue; }
+    const r = {}; for (const [k, v] of Object.entries(V)) r[k] = (await censusShare(`${y}/acs/acs5`, v, ['B25040_001E'])).get('US'); by.set(y, r);
+  }
+  const S = (id, name, noun) => ({ id, name, noun, points: [...by].filter(([, r]) => r[id] != null).map(([y, r]) => [censusDay(y), round(r[id], 1)]) });
+  return ts({ id: 'heating-fuel', title: 'How Americans heat their homes since 1940', category: 'Housing', frequency: 'decennial', releaseLagDays: 1200,
+    unit: { label: 'Share of homes by main heating fuel', format: 'pct', decimals: 1 },
+    seriesTitle: 'The share of U.S. homes heated mainly with {s}', itemLabel: 'Fuel',
+    description: 'The main fuel used to heat occupied homes, from every census since 1940.',
+    longRun: 'In {from}, {a} of U.S. homes were heated mainly with {s}. By {to}, {b} were.',
+    source: { publisher: 'U.S. Census Bureau', dataset: 'Historical Census of Housing Tables; American Community Survey (B25040)', url: 'https://www.census.gov/data/tables/time-series/dec/coh-fuels.html' },
+    howToRead: ['Each home counts once, under the fuel it uses most for heat. Gas includes utility gas and bottled, tank or LP gas; oil includes kerosene.'],
+    caveats: ['2010 and 2020 come from the American Community Survey (surveys over the five years ending that year), because the census stopped asking after 2000.',
+      'The 1940 table has no separate figures for bottled gas or electricity. Solar, other fuels and homes with no heating fuel are not shown.'],
+    defaultSeries: ['coal', 'gas', 'electricity', 'oil', 'wood'] },
+  [S('coal', 'Coal', 'coal'), S('gas', 'Gas', 'gas'), S('electricity', 'Electricity', 'electricity'), S('oil', 'Oil', 'oil'), S('wood', 'Wood', 'wood')]);
+};
+
 builders['overdose-deaths'] = async () => {
   const rows = await get('https://data.cdc.gov/resource/xkb8-kh2a.json?$limit=50000&indicator=Number%20of%20Drug%20Overdose%20Deaths&month=December&$select=state,year,data_value,predicted_value,percent_complete');
   const years = [...new Set(rows.map(r => +r.year))].sort();
@@ -1840,7 +1995,7 @@ function periodKey(t, freq) {
   if (freq === 'real-time') return null;
   if (freq === 'monthly') return d.slice(0, 7);
   if (freq === 'quarterly') return d.slice(0, 4) + 'Q' + (Math.floor((+d.slice(5, 7) - 1) / 3) + 1);
-  if (['annual', 'fiscal', 'quadrennial'].includes(freq)) return d.slice(0, 4);
+  if (['annual', 'fiscal', 'quadrennial', 'decennial'].includes(freq)) return d.slice(0, 4);
   return d.slice(0, 10);
 }
 // releases.json: a running list of genuinely new data (a new latest observation), newest first.
