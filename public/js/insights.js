@@ -332,7 +332,8 @@
       const age = (Date.now() - +PS.parseDate(ds.lastObservation)) / DAY;
       // releaseLagDays: sources that publish well after the period ends (EIA-861M runs ~2.5 months behind).
       const allowed = ({ 'real-time': 2, daily: 7, weekly: 21, monthly: 75, quarterly: 200, annual: 730, fiscal: 730, quadrennial: 4 * 365 + 120, decennial: 3653 }[ds.frequency] || 400) + (ds.releaseLagDays || 0);
-      if (age > allowed) add('warn', 'Data may be out of date', `Latest observation is ${PS.fmtDate(ds.lastObservation, ds.frequency, true)}. Check the publisher for a newer release before publishing.`);
+      if (ds.historical) add('info', 'Historical series', `This series ended with ${PS.fmtDate(ds.lastObservation, ds.frequency, true)}. Say so if you share it.`);
+      else if (age > allowed) add('warn', 'Data may be out of date', `Latest observation is ${PS.fmtDate(ds.lastObservation, ds.frequency, true)}. Check the publisher for a newer release before publishing.`);
       else add('pass', 'Data is current', `Latest observation: ${PS.fmtDate(ds.lastObservation, ds.frequency, true)} (${ds.frequency} release).`);
     }
 

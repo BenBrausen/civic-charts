@@ -1,4 +1,5 @@
 name: tmp census build
+permissions: { contents: write }
 on: { push: { branches: [census-build] } }
 jobs:
   b:
@@ -11,5 +12,7 @@ jobs:
       - run: npm ci
       - run: node scripts/refresh-data.mjs state-homeownership state-living-alone state-foreign-born state-no-plumbing heating-fuel
         env: { CENSUS_API_KEY: "${{ secrets.CENSUS_API_KEY }}" }
-      - uses: actions/upload-artifact@v4
-        with: { name: census, path: "public/data/state-homeownership.json\npublic/data/state-living-alone.json\npublic/data/state-foreign-born.json\npublic/data/state-no-plumbing.json\npublic/data/heating-fuel.json" }
+      - run: |
+          git config user.name civiccharts-bot; git config user.email civiccharts-bot@users.noreply.github.com
+          git add public/data/state-homeownership.json public/data/state-living-alone.json public/data/state-foreign-born.json public/data/state-no-plumbing.json public/data/heating-fuel.json
+          git commit -qm "Census data"; git push -q origin HEAD:refs/heads/census-data -f

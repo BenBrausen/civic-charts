@@ -484,15 +484,15 @@ builders['state-no-plumbing'] = async () => {
   }
   if (by.size !== 6) throw new Error('plumbing table changed shape');
   await addCensusYear(by, 'state-no-plumbing', 2000, () => censusShare('2000/dec/sf3', ['H047003'], ['H047001']));
-  for (const y of [2010, 2020]) await addCensusYear(by, 'state-no-plumbing', y, () => censusShare(`${y}/acs/acs5`, ['B25047_003E'], ['B25047_001E']));
-  for (const y of [2010, 2020]) console.log(`  plumbing ${y}: all homes ${by.get(y).get('US')}, occupied ${(await censusShare(`${y}/acs/acs5`, ['B25049_004E', 'B25049_007E'], ['B25049_001E'])).get('US')}`);
-  return censusPanel({ id: 'state-no-plumbing', title: 'Homes without full plumbing by state since 1940', category: 'Housing',
+  // It stops here on purpose. The American Community Survey asks too, but treats vacant homes
+  // differently: all homes would "rise" to 2.0% in 2020 while occupied ones fell to 0.4%.
+  return censusPanel({ id: 'state-no-plumbing', title: 'Homes without full plumbing by state, 1940 to 2000', category: 'Housing', historical: true,
     unit: { label: 'Homes without complete plumbing', format: 'pct', decimals: 1 },
-    description: 'Share of homes lacking hot and cold running water, a flush toilet, or a bathtub or shower, since the census first asked in 1940.',
+    description: 'Share of homes lacking hot and cold running water, a flush toilet, or a bathtub or shower, from the first census that asked, in 1940, to the last, in 2000.',
     longRun: 'In {from}, {a} of American homes lacked full plumbing. By {to}, {b} did.',
-    source: { publisher: 'U.S. Census Bureau', dataset: 'Historical Census of Housing Tables; 2000 Census; American Community Survey (B25047)', url: 'https://www.census.gov/data/tables/time-series/dec/coh-plumbing.html' },
+    source: { publisher: 'U.S. Census Bureau', dataset: 'Historical Census of Housing Tables; 2000 Census', url: 'https://www.census.gov/data/tables/time-series/dec/coh-plumbing.html' },
     howToRead: ['A home counts as lacking complete plumbing if it is missing any one of these: hot and cold running water, a flush toilet, or a bathtub or shower.'],
-    caveats: ['2010 and 2020 come from the American Community Survey (surveys over the five years ending that year), because the census stopped asking after 2000.', notStates] }, by);
+    caveats: ['The census stopped asking after 2000. A yearly survey took over, but it counts vacant homes differently, so its numbers can\'t continue this chart. By its count, 0.4% of occupied homes lacked full plumbing in 2020.', notStates] }, by);
 };
 
 builders['heating-fuel'] = async () => {
