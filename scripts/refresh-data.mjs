@@ -382,12 +382,23 @@ async function censusShare(path, num, den) {
   const key = process.env.CENSUS_API_KEY; if (!key) throw new Error('needs CENSUS_API_KEY for 2010 and 2020');
   const m = new Map(), vars = [...new Set([...num, ...den])];
   for (const geo of ['us:1', 'state:*']) {
-    const [h, ...rows] = await get(`https://api.census.gov/data/${path}?get=${vars.join(',')}&for=${geo}&key=${key}`);
+    // The Census API sometimes hangs: give each try 40 seconds.
+    let res; for (let i = 1; !res; i++) {
+      try { const q = await fetch(`https://api.census.gov/data/${path}?get=${vars.join(',')}&for=${geo}&key=${key}`, { signal: AbortSignal.timeout(40e3) }); if (!q.ok) throw new Error(`HTTP ${q.status}`); res = await q.json(); }
+      catch (e) { if (i >= 5) throw new Error(`Census API ${path}: ${e.message}`); await new Promise(ok => setTimeout(ok, 3000 * i)); }
+    }
+    const [h, ...rows] = res;
     const sum = (r, vs) => vs.reduce((a, v) => a + +r[h.indexOf(v)], 0);
     for (const r of rows) { const d = sum(r, den), v = sum(r, num) / d * 100; if (d > 0 && v >= 0 && v <= 100) m.set(geo === 'us:1' ? 'US' : r[h.indexOf('state')], round(v, 2)); }
   }
   if (m.size < 52) throw new Error(`${path}: only ${m.size} places`);
   return m;
+}
+// 2000, 2010 and 2020 are final, so once a snapshot has them they're reused instead of asked for again.
+async function addCensusYear(by, id, y, load) {
+  const d = await fs.readFile(path.join(OUT, id + '.json'), 'utf8').then(JSON.parse).catch(() => null), i = d ? d.times.indexOf(censusDay(y)) : -1;
+  const m = i < 0 ? null : new Map([['US', d.national.values[i]], ...d.entities.map(e => [e.id, e.values[i]])].filter(x => x[1] != null));
+  by.set(y, m?.size >= 52 ? m : await load());
 }
 // Text tables with one column per census: "Alabama  72.5%  70.5% ...", years in the header row.
 async function cohRates(file) {
@@ -412,8 +423,8 @@ builders['state-homeownership'] = async () => {
   const by = await cohRates('coh-owner/owner-tab.txt');
   // Owners = everyone not renting.
   const share = async (path, all, renters) => new Map([...await censusShare(path, [renters], [all])].map(([k, v]) => [k, round(100 - v, 2)]));
-  by.set(2010, await share('2010/dec/sf1', 'H004001', 'H004004'));
-  by.set(2020, await share('2020/dec/dhc', 'H4_001N', 'H4_004N'));
+  await addCensusYear(by, 'state-homeownership', 2010, () => share('2010/dec/sf1', 'H004001', 'H004004'));
+  await addCensusYear(by, 'state-homeownership', 2020, () => share('2020/dec/dhc', 'H4_001N', 'H4_004N'));
   return censusPanel({ id: 'state-homeownership', title: 'Homeownership by state since 1900', category: 'Housing',
     unit: { label: 'Homeownership rate', format: 'pct', decimals: 1 },
     description: 'Share of occupied homes that are owned by someone living in them, from every census since 1900.',
@@ -426,8 +437,8 @@ builders['state-homeownership'] = async () => {
 
 builders['state-living-alone'] = async () => {
   const by = await cohRates('coh-livealone/livealone-rates.txt');
-  by.set(2010, await censusShare('2010/dec/sf1', ['H013002'], ['H013001']));
-  by.set(2020, await censusShare('2020/dec/dhc', ['H9_002N'], ['H9_001N']));
+  await addCensusYear(by, 'state-living-alone', 2010, () => censusShare('2010/dec/sf1', ['H013002'], ['H013001']));
+  await addCensusYear(by, 'state-living-alone', 2020, () => censusShare('2020/dec/dhc', ['H9_002N'], ['H9_001N']));
   return censusPanel({ id: 'state-living-alone', title: 'People living alone by state since 1940',
     unit: { label: 'Households with one person', format: 'pct', decimals: 1 },
     description: 'Share of households made up of one person living alone, from every census since 1940.',
@@ -443,12 +454,13 @@ builders['state-foreign-born'] = async () => {
   const num = s => { const v = +String(s ?? '').replace(/,/g, ''); return String(s ?? '').trim() && Number.isFinite(v) ? v : null; };
   for (const r of rows) {
     if (/^Region, division/.test(r[0])) { cols = r.map((c, i) => [+/^\d{4}/.exec(c.trim())?.[0], i]).filter(c => c[0]); for (const [y] of cols) by.set(y, new Map()); continue; }
-    // ".....Virginia 3 ......": a name between leaders, sometimes with a footnote number.
+    // ".....Virginia 3 ......": a name between leaders, sometimes with a footnote number. Cells can
+    // hold just a footnote number too (" 2 "), which is not a population.
     const id = stateKey.get(/[A-Z][A-Za-z ]+[a-z]/.exec(r[0])?.[0]); if (!id) continue;
-    for (const [y, i] of cols) { const all = num(r[i]), fb = num(r[i + 2]); if (all && fb != null) by.get(y).set(id, round(fb / all * 100, 2)); }
+    for (const [y, i] of cols) { const all = num(r[i]), fb = num(r[i + 2]); if (all > 1000 && fb != null) by.get(y).set(id, round(fb / all * 100, 2)); }
   }
   if (by.size !== 16 || [...by.values()].some(m => !m.has('US') || m.size < 30)) throw new Error('foreign-born table changed shape');
-  for (const y of [2010, 2020]) by.set(y, await censusShare(`${y}/acs/acs5`, ['B05002_013E'], ['B05002_001E']));
+  for (const y of [2010, 2020]) await addCensusYear(by, 'state-foreign-born', y, () => censusShare(`${y}/acs/acs5`, ['B05002_013E'], ['B05002_001E']));
   return censusPanel({ id: 'state-foreign-born', title: 'Foreign-born population by state since 1850',
     unit: { label: 'Residents born outside the U.S.', format: 'pct', decimals: 1 },
     description: 'Share of each state\'s residents who were not U.S. citizens at birth, from every census since 1850.',
@@ -471,8 +483,8 @@ builders['state-no-plumbing'] = async () => {
     yrs.forEach((y, i) => { const [ok, no] = c.slice(i * 3, i * 3 + 2); if (ok > 0 && no >= 0) by.get(y).set(id, round(no / (ok + no) * 100, 2)); });
   }
   if (by.size !== 6) throw new Error('plumbing table changed shape');
-  by.set(2000, await censusShare('2000/dec/sf3', ['H047003'], ['H047001']));
-  for (const y of [2010, 2020]) by.set(y, await censusShare(`${y}/acs/acs5`, ['B25047_003E'], ['B25047_001E']));
+  await addCensusYear(by, 'state-no-plumbing', 2000, () => censusShare('2000/dec/sf3', ['H047003'], ['H047001']));
+  for (const y of [2010, 2020]) await addCensusYear(by, 'state-no-plumbing', y, () => censusShare(`${y}/acs/acs5`, ['B25047_003E'], ['B25047_001E']));
   for (const y of [2010, 2020]) console.log(`  plumbing ${y}: all homes ${by.get(y).get('US')}, occupied ${(await censusShare(`${y}/acs/acs5`, ['B25049_004E', 'B25049_007E'], ['B25049_001E'])).get('US')}`);
   return censusPanel({ id: 'state-no-plumbing', title: 'Homes without full plumbing by state since 1940', category: 'Housing',
     unit: { label: 'Homes without complete plumbing', format: 'pct', decimals: 1 },
@@ -492,7 +504,12 @@ builders['heating-fuel'] = async () => {
     by.set(y, Object.fromEntries(Object.entries(G).map(([k, ix]) => { const v = ix.map(i => c[i]).filter(x => x != null); return [k, v.length ? round(v.reduce((a, b) => a + b, 0), 1) : null]; })));
   }
   const V = { gas: ['B25040_002E', 'B25040_003E'], electricity: ['B25040_004E'], oil: ['B25040_005E'], coal: ['B25040_006E'], wood: ['B25040_007E'] };
-  for (const y of [2010, 2020]) { const r = {}; for (const [k, v] of Object.entries(V)) r[k] = (await censusShare(`${y}/acs/acs5`, v, ['B25040_001E'])).get('US'); by.set(y, r); }
+  const prev = await fs.readFile(path.join(OUT, 'heating-fuel.json'), 'utf8').then(JSON.parse).catch(() => null);
+  for (const y of [2010, 2020]) {
+    const old = Object.fromEntries(Object.keys(V).map(k => [k, prev?.series.find(s => s.id === k)?.points.find(p => p[0] === censusDay(y))?.[1]]));
+    if (Object.values(old).every(Number.isFinite)) { by.set(y, old); continue; }
+    const r = {}; for (const [k, v] of Object.entries(V)) r[k] = (await censusShare(`${y}/acs/acs5`, v, ['B25040_001E'])).get('US'); by.set(y, r);
+  }
   const S = (id, name, noun) => ({ id, name, noun, points: [...by].filter(([, r]) => r[id] != null).map(([y, r]) => [censusDay(y), round(r[id], 1)]) });
   return ts({ id: 'heating-fuel', title: 'How Americans heat their homes since 1940', category: 'Housing', frequency: 'decennial', releaseLagDays: 1200,
     unit: { label: 'Share of homes by main heating fuel', format: 'pct', decimals: 1 },
