@@ -518,7 +518,7 @@
       bars = [...by.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => ({ k, label: String(k), v }));
       // Long records (NASA's starts in 1880) keep every year; bars just get thinner.
       if (bars.length > 160) bars = bars.slice(-160);
-      label = ds.frequency === 'annual' || ds.frequency === 'fiscal' ? '' : 'Annual average';
+      label = ['annual', 'fiscal', 'decennial'].includes(ds.frequency) ? '' : 'Annual average';
     }
     const n = bars.length;
     const tf = v => fmt(v, ds.kind === 'events' ? { format: 'number', decimals: 0 } : ds.unit, { short: true });

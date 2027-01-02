@@ -278,7 +278,7 @@ function fmtAsOf(t, c) {
   const s = String(t || '');
   if (!/^\d{4}-\d{2}-\d{2}/.test(s)) return s;
   const [y, m, dd] = s.split('-'), mon = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[+m - 1];
-  if (['annual', 'fiscal', 'quadrennial'].includes(c.frequency)) return y;
+  if (['annual', 'fiscal', 'quadrennial', 'decennial'].includes(c.frequency)) return y;
   if (c.frequency === 'monthly') return `${mon} ${y}`;
   if (c.frequency === 'quarterly') return `Q${Math.ceil(+m / 3)} ${y}`;
   return `${mon} ${+dd}, ${y}`;

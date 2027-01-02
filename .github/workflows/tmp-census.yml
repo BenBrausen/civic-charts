@@ -1,0 +1,15 @@
+name: tmp census build
+on: { push: { branches: [census-build] } }
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/refresh-data.mjs state-homeownership state-living-alone state-foreign-born state-no-plumbing heating-fuel
+        env: { CENSUS_API_KEY: "${{ secrets.CENSUS_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: census, path: "public/data/state-homeownership.json\npublic/data/state-living-alone.json\npublic/data/state-foreign-born.json\npublic/data/state-no-plumbing.json\npublic/data/heating-fuel.json" }

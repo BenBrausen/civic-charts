@@ -69,7 +69,7 @@ window.PS = window.PS || {};
     d = parseDate(d);
     const y = d.getUTCFullYear(), m = d.getUTCMonth();
     switch (freq) {
-      case 'annual': case 'quadrennial': return String(y);
+      case 'annual': case 'quadrennial': case 'decennial': return String(y);
       case 'fiscal': return `FY${y}`; // U.S. federal fiscal year, labeled by the year it ends
       case 'quarterly': return `Q${Math.floor(m / 3) + 1} ${y}`;
       case 'monthly': return `${(long ? MONTHS_LONG : MONTHS)[m]} ${y}`;
